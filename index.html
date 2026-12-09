@@ -233,7 +233,7 @@ body.viewer-only .print-btn { display: inline-block !important; }
       <button type="button" onclick="doGuestLogin()" style="background:none;border:1px solid #c8d8e8;color:#008F8F;padding:8px 24px;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit">👁️ دخول الزائر بالرمز</button>
     </div>
   </div>
-  <div class="lfoot">هيئة البيئة، سلطنة عُمان — إصدار السجل المركزي ٥</div>
+  <div class="lfoot">هيئة البيئة، سلطنة عُمان — إصدار R10<br><button id="loginDiagBtn" type="button" onclick="checkLoginConnection()" style="border:0;background:none;color:#155b80;text-decoration:underline;cursor:pointer;font:inherit;padding:6px">فحص الاتصال دون إدخال كلمة المرور</button><div id="loginDiagResult" role="status" style="white-space:pre-wrap;color:#334155;text-align:right" dir="rtl"></div></div>
 </div>
 
 <!-- MAIN APP -->
@@ -1794,7 +1794,7 @@ async function decryptGitHubToken(blob,password){
 // ============================================================
 
 // ===== تحديث تلقائي: إن وُجدت نسخة أحدث من الصفحة على الخادم تُحمَّل مباشرة =====
-const APP_BUILD='2026-12-09-r9';
+const APP_BUILD='2026-12-09-r10';
 (async function checkNewBuild(){
   try{
     if(!/^https?:/.test(location.protocol)) return;
@@ -1851,16 +1851,16 @@ async function readPublicCloud(cfg){
   };
   // النطاق الرسمي نفسه يستضيف النسخة المشفرة المنشورة من data.json.
   // لا نقرأ نسخة منشورة من موقع آخر أو إذا كانت إعدادات المستودع مختلفة.
-  if(location.origin==='https://rejorya.github.io' && location.pathname.startsWith('/ea-data/') &&
+  if(isOfficialPlatform() &&
      String(cfg.user).toLowerCase()==='rejorya' && String(cfg.repo).toLowerCase()==='ea-data'){
-    routes.pages={url:location.origin+'/ea-data/'+file+'?t='+stamp,headers:{}};
+    routes.pages={url:location.origin+'/ea-data/'+file,headers:{}};
   }
   const errors=[], controllers=[];
   async function read(route){
     const controller=new AbortController(); controllers.push(controller);
     const timer=setTimeout(()=>controller.abort(),25000);
     try{
-      const res=await fetch(routes[route].url,{cache:'no-store',headers:routes[route].headers,signal:controller.signal});
+      const res=await fetch(routes[route].url,{cache:route==='pages'?'reload':'no-store',headers:routes[route].headers,signal:controller.signal});
       if(!res.ok) throw new Error('HTTP '+res.status);
       const bytes=await res.arrayBuffer();
       const raw=new TextDecoder().decode(bytes),data=JSON.parse(raw);
@@ -1871,7 +1871,13 @@ async function readPublicCloud(cfg){
   }
   // أعطِ النسخة المباشرة من main الأولوية إن وصلت سريعاً؛ لا نعلّق الدخول
   // عند حجب النطاقات الخارجية طالما النسخة الرسمية المشفرة متاحة من Pages.
-  const live=Promise.any([read('raw'),read('api')]);
+  function firstSuccess(promises){
+    return new Promise((resolve,reject)=>{
+      let remaining=promises.length;
+      promises.forEach(p=>Promise.resolve(p).then(resolve,e=>{if(--remaining===0)reject(e);}));
+    });
+  }
+  const live=firstSuccess([read('raw'),read('api')]);
   let graceTimer;
   try{
     const candidates=[live];
@@ -1879,16 +1885,25 @@ async function readPublicCloud(cfg){
       live.catch(()=>published),
       new Promise(resolve=>{graceTimer=setTimeout(()=>resolve(published),2500);})
     ])));
-    const result=await Promise.any(candidates);
+    const result=await firstSuccess(candidates);
     _publicCloudRoute=result.route;
     return result;
   }catch(e){
     console.warn('GitHub read unsuccessful:',errors.join(' | '));
-    throw new Error('تعذر الاتصال بمصدر البيانات المباشر والنسخة المنشورة.');
+    throw new Error('تعذر الوصول إلى البيانات — '+errors.join(' | ')+(routes.pages?'':' | Pages: خارج رابط المنصة الرسمي'));
   }finally{
     clearTimeout(graceTimer);
     controllers.forEach(c=>c.abort());
   }
+}
+async function checkLoginConnection(){
+  const out=document.getElementById('loginDiagResult'),btn=document.getElementById('loginDiagBtn');
+  btn.disabled=true; out.textContent='جاري الفحص…';
+  try{
+    const result=await readPublicCloud(getGitHubConfig());
+    out.textContent='نجح الاتصال ('+result.route+') — '+(protIsEnv(result.data)?'ملف مشفّر صالح':'ملف بيانات صالح');
+  }catch(e){out.textContent='R10 — '+e.message;}
+  finally{btn.disabled=false;}
 }
 let _loginCloudRead=null;
 async function protProbe(){
@@ -3013,8 +3028,14 @@ const GH_PUBLIC_REPO  = 'ea-data';
 let autoSyncInterval = null;
 let lastSyncTime = null;
 
+function isOfficialPlatform(){
+  return location.protocol==='https:' && location.hostname.toLowerCase()==='rejorya.github.io' &&
+    (location.pathname==='/ea-data' || location.pathname.indexOf('/ea-data/')===0);
+}
 function getGitHubConfig() {
   let user=GH_PUBLIC_USER, repo=GH_PUBLIC_REPO;
+  // النسخة المنشورة لهذا المستودع لا تعتمد على إعدادات قديمة محفوظة في جهاز بعينه.
+  if(isOfficialPlatform())return {user,repo,token:window._ghSessionToken||''};
   try {
     const raw=localStorage.getItem(GH_CONFIG_KEY); const c=raw?JSON.parse(raw):null;
     if(c&&c.user&&c.repo){ user=c.user; repo=c.repo; }
@@ -3042,6 +3063,7 @@ async function saveGitHubConfig() {
   if(!requireAdmin()) return;
   const user=val('ghUser').trim(), repo=val('ghRepo').trim(), tokenInput=val('ghToken').trim();
   const existing=getGitHubConfig(); const token=tokenInput || existing.token || '';
+  if(isOfficialPlatform()&&(user.toLowerCase()!==GH_PUBLIC_USER||repo.toLowerCase()!==GH_PUBLIC_REPO)){alert('هذه النسخة مرتبطة بمستودع rejorya/ea-data فقط.');return;}
   if(!user||!repo||!token){ alert('⚠️ أدخلي Token عند الإعداد لأول مرة. بعد حفظه لن تحتاجي لإدخاله على أي جهاز آخر.'); return; }
   if(!token.startsWith('ghp_')&&!token.startsWith('github_pat_')){ alert('⚠️ Token غير صحيح\nيجب أن يبدأ بـ ghp_ أو github_pat_'); return; }
   if(!window._ghMasterPassword){ alert('⚠️ يجب تسجيل الدخول كمدير أولاً حتى يتم حفظ Token مشفراً.'); return; }
@@ -4016,7 +4038,7 @@ async function runSingleLogin(action,event){
  const buttons=Array.from(document.querySelectorAll('#loginScreen button'));
  const states=buttons.map(b=>({b,disabled:b.disabled,text:b.textContent}));
  buttons.forEach(b=>{b.disabled=true;});
- const active=event?.submitter||buttons.find(b=>b.matches(action===doGuestLoginInternal?'button[type="button"]':'button[type="submit"]'))||buttons[0];
+ const active=event?.submitter||buttons.find(b=>b.matches(action===doGuestLoginInternal?'button[onclick="doGuestLogin()"]':'button[type="submit"]'))||buttons[0];
  if(active)active.textContent='⏳ جاري التحقق من الاتصال...';
  try{return await action(event);}finally{states.forEach(({b,disabled,text})=>{b.disabled=disabled;b.textContent=text;});_loginInProgress=false;}
 }
@@ -4027,7 +4049,7 @@ async function doGuestLoginInternal() {
   const err=$('loginErr');
   if(!code){if(err){err.textContent='⚠️ أدخلي رمز دخول الزائر';err.classList.add('on');err.style.display='block';}return false;}
   try {
-    let env; try{ env=await protProbe(); }catch(pe){ throw new Error('تعذر الاتصال ببيانات GitHub. أعيدي المحاولة بعد التحقق من الاتصال.'); }
+    let env=await protProbe();
     if(env){
       if(!await protOpenSession(env,code,'visitor')){
         if(err){err.textContent='❌ رمز الزائر غير صحيح أو أُلغي';err.classList.add('on');err.style.display='block';}
@@ -4076,7 +4098,7 @@ async function doLoginInternal(e) {
     return false;
   }
   try {
-    let env; try{ env=await protProbe(); }catch(pe){ throw new Error('تعذر الاتصال ببيانات GitHub. أعيدي المحاولة بعد التحقق من الاتصال.'); }
+    let env=await protProbe();
     if(env){
       const okOpen=await protOpenSession(env,pass,u.admin?'admin':'delegate');
       if(!okOpen){ if(err) { err.textContent='❌ اسم المستخدم أو كلمة المرور غير صحيحة'; err.classList.add('on'); err.style.display='block'; } return false; }
