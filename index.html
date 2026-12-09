@@ -1794,7 +1794,7 @@ async function decryptGitHubToken(blob,password){
 // ============================================================
 
 // ===== تحديث تلقائي: إن وُجدت نسخة أحدث من الصفحة على الخادم تُحمَّل مباشرة =====
-const APP_BUILD='2026-12-09-r8';
+const APP_BUILD='2026-12-09-r9';
 (async function checkNewBuild(){
   try{
     if(!/^https?:/.test(location.protocol)) return;
@@ -1844,33 +1844,57 @@ let _publicCloudRoute='raw';
 async function readPublicCloud(cfg){
   const repo=encodeURIComponent(cfg.user)+'/'+encodeURIComponent(cfg.repo);
   const file=encodeURIComponent(GH_DATA_FILE);
+  const stamp=Date.now();
   const routes={
-    raw:{url:'https://raw.githubusercontent.com/'+repo+'/main/'+file+'?t='+Date.now(),headers:{}},
-    api:{url:'https://api.github.com/repos/'+repo+'/contents/'+file+'?ref=main&t='+Date.now(),headers:{Accept:'application/vnd.github.raw+json'}}
+    raw:{url:'https://raw.githubusercontent.com/'+repo+'/main/'+file+'?t='+stamp,headers:{}},
+    api:{url:'https://api.github.com/repos/'+repo+'/contents/'+file+'?ref=main&t='+stamp,headers:{Accept:'application/vnd.github.raw+json'}}
   };
-  const order=_publicCloudRoute==='api'?['api','raw']:['raw','api'];
-  const errors=[];
-  for(const route of order){
-    const controller=new AbortController();
-    const timer=setTimeout(()=>controller.abort(),route===order[0]?20000:45000);
+  // النطاق الرسمي نفسه يستضيف النسخة المشفرة المنشورة من data.json.
+  // لا نقرأ نسخة منشورة من موقع آخر أو إذا كانت إعدادات المستودع مختلفة.
+  if(location.origin==='https://rejorya.github.io' && location.pathname.startsWith('/ea-data/') &&
+     String(cfg.user).toLowerCase()==='rejorya' && String(cfg.repo).toLowerCase()==='ea-data'){
+    routes.pages={url:location.origin+'/ea-data/'+file+'?t='+stamp,headers:{}};
+  }
+  const errors=[], controllers=[];
+  async function read(route){
+    const controller=new AbortController(); controllers.push(controller);
+    const timer=setTimeout(()=>controller.abort(),25000);
     try{
       const res=await fetch(routes[route].url,{cache:'no-store',headers:routes[route].headers,signal:controller.signal});
       if(!res.ok) throw new Error('HTTP '+res.status);
       const bytes=await res.arrayBuffer();
-      const raw=new TextDecoder().decode(bytes);
-      const data=JSON.parse(raw);
-      // لا نعتبر استجابة خطأ أو غلافاً مشفراً ناقصاً بيانات قديمة غير مشفرة.
-      if(!protIsEnv(data) && (!data || data.enc!==undefined || (!Array.isArray(data.topics)&&!Array.isArray(data.directives)))) throw new Error('invalid data format');
-      _publicCloudRoute=route;
-      return {bytes,raw,data};
-    }catch(e){errors.push(route+': '+(e.name==='AbortError'?'timeout':e.message));}
+      const raw=new TextDecoder().decode(bytes),data=JSON.parse(raw);
+      if(!protIsEnv(data) && (route==='pages' || !data || data.enc!==undefined || (!Array.isArray(data.topics)&&!Array.isArray(data.directives)))) throw new Error('invalid data format');
+      return {bytes,raw,data,route,repository:cfg.user+'/'+cfg.repo};
+    }catch(e){errors.push(route+': '+(e.name==='AbortError'?'timeout':e.message));throw e;}
     finally{clearTimeout(timer);}
   }
-  console.warn('GitHub read unsuccessful:',errors.join(' | '));
-  throw new Error('تعذر الاتصال ببيانات GitHub عبر المسارين المتاحين.');
+  // أعطِ النسخة المباشرة من main الأولوية إن وصلت سريعاً؛ لا نعلّق الدخول
+  // عند حجب النطاقات الخارجية طالما النسخة الرسمية المشفرة متاحة من Pages.
+  const live=Promise.any([read('raw'),read('api')]);
+  let graceTimer;
+  try{
+    const candidates=[live];
+    if(routes.pages) candidates.push(read('pages').then(published=>Promise.race([
+      live.catch(()=>published),
+      new Promise(resolve=>{graceTimer=setTimeout(()=>resolve(published),2500);})
+    ])));
+    const result=await Promise.any(candidates);
+    _publicCloudRoute=result.route;
+    return result;
+  }catch(e){
+    console.warn('GitHub read unsuccessful:',errors.join(' | '));
+    throw new Error('تعذر الاتصال بمصدر البيانات المباشر والنسخة المنشورة.');
+  }finally{
+    clearTimeout(graceTimer);
+    controllers.forEach(c=>c.abort());
+  }
 }
+let _loginCloudRead=null;
 async function protProbe(){
+  _loginCloudRead=null;
   const result=await readPublicCloud(getGitHubConfig());
+  _loginCloudRead={result,at:Date.now()};
   return protIsEnv(result.data)?result.data:null;
 }
 // فتح الغلاف بدور معيّن؛ يرجع true عند النجاح
@@ -3428,7 +3452,11 @@ async function downloadFromGitHubPublic() {
   updateGitHubStatus('⬇️ جاري التحميل...', 'info');
   
   try {
-    const {bytes,raw:rawText}=await readPublicCloud(cfg);
+    const cached=_loginCloudRead;
+    _loginCloudRead=null;
+    const source=cached && Date.now()-cached.at<60000 && cached.result.repository===cfg.user+'/'+cfg.repo
+      ? cached.result : await readPublicCloud(cfg);
+    const {bytes,raw:rawText,route}=source;
     const fileData={sha:await gitBlobSha(bytes)};
     if(!rawText || !rawText.trim()) {
       showGitHubInfo(
@@ -3516,7 +3544,7 @@ async function downloadFromGitHubPublic() {
     
     lastSyncTime = new Date();
     window._cloudBaseSha = fileData.sha;
-    window._cloudRepository=_u+'/'+_r;
+    window._cloudRepository=cfg.user+'/'+cfg.repo;
     await writeBase(window._cloudRepository,fileData.sha,window._syncRemoteSnapshot);
     markCloudDirty(false);
     window._cloudConflict=false;
@@ -3530,8 +3558,13 @@ async function downloadFromGitHubPublic() {
       📋 ${D.weekly.length} أسبوعي | ${D.monthly.length} شهري<br>
       🕒 آخر تحديث: ${new Date(imported.exportedAt).toLocaleString('ar-SA')}<br>
       👤 المُحدِّث: ${imported.exportedBy || 'غير محدد'}`;
-    showGitHubInfo(stats, 'success');
-    updateGitHubStatus('✅ متزامن', 'success');
+    if(route==='pages'){
+      showGitHubInfo('⚠️ تم تحميل النسخة المشفرة المنشورة. قد يتأخر ظهور آخر تحديث حتى اكتمال النشر؛ الحفظ يتحقق من النسخة الحالية مباشرة على GitHub قبل الرفع.', 'warning');
+      updateGitHubStatus('⚠️ نسخة منشورة', 'warning');
+    }else{
+      showGitHubInfo(stats, 'success');
+      updateGitHubStatus('✅ متزامن', 'success');
+    }
   } catch(e) {
     showGitHubInfo('❌ خطأ: ' + e.message, 'error');
     updateGitHubStatus('❌ فشل', 'error');
@@ -4076,7 +4109,7 @@ async function forceLogout(reason) {
   closeMobileMenu();
   window._ghMasterPassword = '';
   window._ghSessionToken = '';
-  window._prot = null; window._cloudIsEncrypted = false;
+  window._prot = null; window._cloudIsEncrypted = false; _loginCloudRead=null;
   document.body.classList.remove('viewer-only','delegate-mode');
   if(sessionInterval) clearInterval(sessionInterval);
   $('app').classList.remove('on');
