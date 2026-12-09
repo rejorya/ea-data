@@ -300,6 +300,77 @@ body.viewer-only .print-btn { display: inline-block !important; }
 
 <!-- ============ مركز الإجراءات اليومية ============ -->
 <div class="sec on" id="sec-daily">
+  <div class="card adminOnly" style="margin-bottom:10px"><button type="button" class="btn btn-s" id="dailyAddTopic" onclick="openDailyTopicEntry()">➕ إضافة موضوع</button></div>
+  <!-- إضافة موضوع -->
+  <div class="card adminOnly" id="topicEntryForm" hidden style="display:none">
+    <div class="ch"><h2>➕ إضافة موضوع جديد</h2></div>
+    <div class="fs">
+      <div class="fg2">
+        <div class="fgs"><label>نوع المعاملة *</label>
+          <select id="tNewTransactionType" onchange="syncNewTransactionType()">
+            <option value="incoming">📥 وارد</option>
+            <option value="outgoing">📤 صادر</option>
+            <option value="directive">📌 توجيه من الرئيس</option>
+            <option value="discussion">💬 مناقشة مع الرئيس</option>
+            <option value="memo">📝 مذكرة داخلية</option>
+          </select>
+          <small style="color:#666;font-size:11px;display:block;margin-top:4px">السجل يُنشأ مرة واحدة ويظهر في القسم الخاص بنوع المعاملة.</small>
+        </div>
+        <div class="fgs fw"><label>عنوان الموضوع *</label><input id="tNewTitle" placeholder="عنوان الموضوع"></div>
+        <div class="fgs"><label id="tNewFromLabel">الجهة الوارد منها *</label><input id="tNewFrom" placeholder="اسم الجهة الوارد منها"></div>
+        <div class="fgs"><label id="tNewDateLabel">تاريخ الوارد</label><input type="date" id="tNewDate"></div>
+        <div class="fgs"><label>تاريخ استلام الموضوع للمتابعة</label><input type="date" id="tNewReceivedFollowDate"><small style="color:#666;font-size:11px;display:block;margin-top:4px">لتوثيق تاريخ استلام الموضوع لدى موظف المتابعة.</small></div>
+        <div class="fgs"><label>تاريخ توجيه الرئيس للمتابعة</label><input type="date" id="tNewFollowStart" oninput="renderNewTopicTimeInfo()"><small style="color:#666;font-size:11px;display:block;margin-top:4px">هذا هو تاريخ بدء احتساب المؤشر.</small></div>
+        <div class="fgs" id="tNewScopeWrap" style="display:none"><label>نطاق المتابعة *</label>
+          <select id="tNewType" onchange="toggleCorrespondenceDirection('tNew')"><option value="">— اختاري نطاق المتابعة —</option><option value="int">داخلي للمتابعة</option><option value="ext">خارجي للمتابعة</option><option value="both">داخلي وخارجي للمتابعة</option></select>
+        </div>
+        <div class="fgs" id="tNewCorrespondenceDirectionWrap" style="display:none"><label>اتجاه المراسلة الخارجية *</label>
+          <select id="tNewCorrespondenceDirection" onchange="toggleCorrespondenceDirection('tNew')"><option value="">— اختاري وارد أو صادر —</option><option value="in">📥 واردة</option><option value="out">📤 صادرة</option></select>
+        </div>
+        <div class="fgs"><label id="tNewDocNoLabel">رقم الوثيقة الواردة</label><input id="tNewDocNo" placeholder="رقم الوثيقة الواردة"></div>
+        <div class="fgs"><label id="tNewToEntityLabel">الجهة الموجَّه إليها</label><input id="tNewToEntity" placeholder="الجهة الموجَّه إليها الخطاب"></div>
+        <details class="fgs fw" style="border:1px solid #e1e8ee;border-radius:9px;padding:10px;margin:6px 0"><summary style="cursor:pointer;font-weight:700;color:#007f86">تفاصيل إضافية ومؤشر المدة (اختياري)</summary><div class="fg2" style="margin-top:10px">
+        <div class="fgs"><label>📂 التقسيم المختص</label><input id="tNewTaqseem" placeholder="القسم/الدائرة المختصة بالموضوع"></div>
+        <div class="fgs"><label>الأولوية</label>
+          <select id="tNewPriority"><option value="normal">عادية</option><option value="limited">محدود</option><option value="urgent">عاجل</option><option value="vurgent">عاجل جدًا</option></select>
+        </div>
+        <div class="fgs"><label>السرية (اختياري)</label>
+          <select id="tNewConf"><option value="normal">غير سري</option><option value="secret">سري</option><option value="top_secret">سري للغاية</option></select>
+        </div>
+        <div class="fgs"><label>تحديد مدة الرد</label>
+          <select id="tNewSlaMode" onchange="onSlaModeChange('tNew')">
+            <option value="kpi">حسب المؤشرات المعتمدة</option>
+            <option value="rais">حسب توجيه الرئيس</option>
+            <option value="letter">حسب المدة المحددة في الخطاب</option>
+          </select>
+        </div>
+        <div class="fgs" id="tNewKpiWrap"><label>فئة المؤشر الزمني</label>
+          <select id="tNewKpi" onchange="renderNewTopicTimeInfo()">
+            <option value="">— اختر —</option>
+            <option value="doc2">ترشيح دائرة الوثائق (2 يوم)</option>
+            <option value="rpt14">تقرير (14 يوم)</option>
+            <option value="rev3">مراجعات مشارك (3 أيام)</option>
+            <option value="std14">دراسة مشارك (14 يوم)</option>
+            <option value="shura10">مجلس الشورى (10 أيام)</option>
+            <option value="gov5">أجهزة الدولة (5 أيام)</option>
+            <option value="naib3">مكتب النائب (3 أيام)</option>
+            <option value="wd2">يومان عمل</option>
+            <option value="wd3">٣ أيام عمل</option>
+            <option value="wweek">أسبوع عمل (5 أيام)</option>
+            <option value="w2week">أسبوعان عمل (10 أيام)</option>
+            <option value="other">داخلي — حسب المتطلب</option>
+          </select>
+          <div id="tNewKpiInfo" style="margin-top:5px;color:#008F8F;font-size:11px;font-weight:700">حددي فئة المؤشر وتاريخ توجيه الرئيس لعرض مدة الرد.</div>
+        </div>
+        <div class="fgs" id="tNewSlaDaysWrap" style="display:none"><label>عدد أيام العمل للرد</label><input type="number" id="tNewSlaDays" min="1" placeholder="مثال: 7"></div>
+        </div></details>
+        <div class="fgs fw"><label>ملاحظة أولية</label><textarea id="tNewNote" placeholder="ملاحظة عند الاستلام..."></textarea></div>
+      </div>
+      <button type="button" class="btn btn-s" onclick="addTopic()">💾 حفظ الموضوع</button>
+      <button type="button" class="btn btn-w" onclick="closeDailyTopicEntry()">إغلاق النموذج</button>
+    </div>
+  </div>
+
   <div id="dailyCenterMount" style="padding:2px"></div>
 </div>
 
@@ -380,74 +451,6 @@ body.viewer-only .print-btn { display: inline-block !important; }
           <button class="btn btn-t" style="background:var(--teal);color:#fff" onclick="importTopicsExcel()">📥 استيراد</button>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- إضافة موضوع -->
-  <div class="card adminOnly">
-    <div class="ch"><h2>➕ إضافة موضوع جديد</h2></div>
-    <div class="fs">
-      <div class="fg2">
-        <div class="fgs"><label>نوع المعاملة *</label>
-          <select id="tNewTransactionType">
-            <option value="followup">📂 موضوع للمتابعة</option>
-            <option value="directive">📌 توجيه من الرئيس</option>
-            <option value="discussion">💬 مناقشة مع الرئيس</option>
-            <option value="memo">📝 مذكرة داخلية</option>
-          </select>
-          <small style="color:#666;font-size:11px;display:block;margin-top:4px">السجل يُنشأ مرة واحدة ويظهر في القسم الخاص بنوع المعاملة.</small>
-        </div>
-        <div class="fgs fw"><label>عنوان الموضوع *</label><input id="tNewTitle" placeholder="عنوان الموضوع"></div>
-        <div class="fgs"><label id="tNewFromLabel">الجهة الوارد منها *</label><input id="tNewFrom" placeholder="اسم الجهة الوارد منها"></div>
-        <div class="fgs"><label id="tNewDateLabel">تاريخ الوارد</label><input type="date" id="tNewDate"></div>
-        <div class="fgs"><label>تاريخ استلام الموضوع للمتابعة</label><input type="date" id="tNewReceivedFollowDate"><small style="color:#666;font-size:11px;display:block;margin-top:4px">لتوثيق تاريخ استلام الموضوع لدى موظف المتابعة.</small></div>
-        <div class="fgs"><label>تاريخ توجيه الرئيس للمتابعة</label><input type="date" id="tNewFollowStart" oninput="renderNewTopicTimeInfo()"><small style="color:#666;font-size:11px;display:block;margin-top:4px">هذا هو تاريخ بدء احتساب المؤشر.</small></div>
-        <div class="fgs" id="tNewScopeWrap" style="display:none"><label>نطاق المتابعة *</label>
-          <select id="tNewType" onchange="toggleCorrespondenceDirection('tNew')"><option value="">— اختاري نطاق المتابعة —</option><option value="int">داخلي للمتابعة</option><option value="ext">خارجي للمتابعة</option><option value="both">داخلي وخارجي للمتابعة</option></select>
-        </div>
-        <div class="fgs" id="tNewCorrespondenceDirectionWrap" style="display:none"><label>اتجاه المراسلة الخارجية *</label>
-          <select id="tNewCorrespondenceDirection" onchange="toggleCorrespondenceDirection('tNew')"><option value="">— اختاري وارد أو صادر —</option><option value="in">📥 واردة</option><option value="out">📤 صادرة</option></select>
-        </div>
-        <div class="fgs"><label id="tNewDocNoLabel">رقم الوثيقة الواردة</label><input id="tNewDocNo" placeholder="رقم الوثيقة الواردة"></div>
-        <div class="fgs"><label id="tNewToEntityLabel">الجهة الموجَّه إليها</label><input id="tNewToEntity" placeholder="الجهة الموجَّه إليها الخطاب"></div>
-        <details class="fgs fw" style="border:1px solid #e1e8ee;border-radius:9px;padding:10px;margin:6px 0"><summary style="cursor:pointer;font-weight:700;color:#007f86">تفاصيل إضافية ومؤشر المدة (اختياري)</summary><div class="fg2" style="margin-top:10px">
-        <div class="fgs"><label>📂 التقسيم المختص</label><input id="tNewTaqseem" placeholder="القسم/الدائرة المختصة بالموضوع"></div>
-        <div class="fgs"><label>الأولوية</label>
-          <select id="tNewPriority"><option value="normal">عادية</option><option value="important">مهمة</option><option value="urgent">🔴 عاجلة</option></select>
-        </div>
-        <div class="fgs"><label>السرية</label>
-          <select id="tNewConf"><option value="normal">عادي</option><option value="secret">سري</option><option value="top_secret">سري للغاية</option></select>
-        </div>
-        <div class="fgs"><label>تحديد مدة الرد</label>
-          <select id="tNewSlaMode" onchange="onSlaModeChange('tNew')">
-            <option value="kpi">حسب المؤشرات المعتمدة</option>
-            <option value="rais">حسب توجيه الرئيس</option>
-            <option value="letter">حسب المدة المحددة في الخطاب</option>
-          </select>
-        </div>
-        <div class="fgs" id="tNewKpiWrap"><label>فئة المؤشر الزمني</label>
-          <select id="tNewKpi" onchange="renderNewTopicTimeInfo()">
-            <option value="">— اختر —</option>
-            <option value="doc2">ترشيح دائرة الوثائق (2 يوم)</option>
-            <option value="rpt14">تقرير (14 يوم)</option>
-            <option value="rev3">مراجعات مشارك (3 أيام)</option>
-            <option value="std14">دراسة مشارك (14 يوم)</option>
-            <option value="shura10">مجلس الشورى (10 أيام)</option>
-            <option value="gov5">أجهزة الدولة (5 أيام)</option>
-            <option value="naib3">مكتب النائب (3 أيام)</option>
-            <option value="wd2">يومان عمل</option>
-            <option value="wd3">٣ أيام عمل</option>
-            <option value="wweek">أسبوع عمل (5 أيام)</option>
-            <option value="w2week">أسبوعان عمل (10 أيام)</option>
-            <option value="other">داخلي — حسب المتطلب</option>
-          </select>
-          <div id="tNewKpiInfo" style="margin-top:5px;color:#008F8F;font-size:11px;font-weight:700">حددي فئة المؤشر وتاريخ توجيه الرئيس لعرض مدة الرد.</div>
-        </div>
-        <div class="fgs" id="tNewSlaDaysWrap" style="display:none"><label>عدد أيام العمل للرد</label><input type="number" id="tNewSlaDays" min="1" placeholder="مثال: 7"></div>
-        </div></details>
-        <div class="fgs fw"><label>ملاحظة أولية</label><textarea id="tNewNote" placeholder="ملاحظة عند الاستلام..."></textarea></div>
-      </div>
-      <button class="btn btn-s" onclick="addTopic()">✓ إضافة الموضوع</button>
     </div>
   </div>
 
@@ -4097,12 +4100,32 @@ function resetSession() {
 let currentTopicsView='incoming';
 function openTopicsView(view,el){
   currentTopicsView=view==='outgoing' ? 'outgoing' : 'incoming';
-  if($('tNewType') && $('tNewCorrespondenceDirection')){
-    $('tNewType').value=currentTopicsView==='outgoing'?'ext':'int';
-    $('tNewCorrespondenceDirection').value=currentTopicsView==='outgoing' ? 'out' : 'in';
-    toggleCorrespondenceDirection('tNew');
-  }
   showSec('topics',$(currentTopicsView==='outgoing' ? 'menuOutgoingTopics' : 'menuIncomingTopics') || el);
+}
+
+function openDailyTopicEntry(){
+  if(!requireAdmin()) return;
+  showSec('daily', $('menuDaily'));
+  $('topicEntryForm').hidden=false;
+  $('topicEntryForm').style.display='';
+  syncNewTransactionType();
+  $('topicEntryForm').scrollIntoView({behavior:'smooth',block:'start'});
+  $('tNewTransactionType').focus({preventScroll:true});
+}
+
+function closeDailyTopicEntry(){
+  $('topicEntryForm').hidden=true;
+  $('topicEntryForm').style.display='none';
+  $('dailyAddTopic')?.focus();
+}
+
+function syncNewTransactionType(){
+  const kind=val('tNewTransactionType');
+  $('tNewType').value=kind==='outgoing'?'ext':'int';
+  $('tNewCorrespondenceDirection').value=kind==='outgoing'?'out':'in';
+  toggleCorrespondenceDirection('tNew');
+  renderNewTopicTimeInfo();
+  if(kind==='directive') $('tNewFromLabel').textContent='الجهة المختصة *';
 }
 
 function closeMobileMenu() {
@@ -4543,12 +4566,56 @@ function buildDailyTasks(){
   return tasks;
 }
 
+function pendingDailyTasks(all,done){
+  // A daily completion is valid only for the current local calendar day.
+  // Old history entries must never hide a fresh task after cloud synchronization.
+  const today = localDateKey(new Date());
+  const completed = new Set(Array.isArray(done) ? done : []);
+  const logged = new Map();
+  function isToday(entry){
+    if(!entry || !entry.date) return false;
+    const date = String(entry.date);
+    return date.slice(0,10) === today;
+  }
+  function register(record, field, prefix){
+    for(const entry of record[field] || []){
+      if(!isToday(entry)) continue;
+      if(entry.dailyTaskKey){
+        completed.add(String(entry.dailyTaskKey));
+      } else if(typeof entry.note === 'string' && entry.note.startsWith('إتمام المهمة اليومية: ')){
+        const key = prefix + record.id;
+        if(!logged.has(key)) logged.set(key,new Set());
+        logged.get(key).add(entry.note);
+      }
+    }
+  }
+  for(const topic of D.topics || []) register(topic,'actionHistory','topic:');
+  for(const directive of D.directives || []) register(directive,'followLog','directive:');
+  // Activity entries without a reliable date cannot prove completion today.
+  for(const session of D.activityLog || []){
+    for(const event of session.actions || []){
+      if(event.action === 'إنجاز مهمة مركز الإجراءات' && isToday(event) && typeof event.details === 'string'){
+        completed.add(event.details);
+      }
+    }
+  }
+  return all.filter(task=>{
+    if(completed.has(task.key)) return false;
+    const match=/^(fu-today|late|div|dir)-(.+)$/.exec(task.key);
+    if(!match) return true;
+    const recordKey=(match[1]==='dir'?'directive:':'topic:')+match[2];
+    const history=logged.get(recordKey);
+    if(match[1]==='div' && (history?.has('إتمام المهمة اليومية: تابعي التقسيم المختص مباشرة') || history?.has('إتمام المهمة اليومية: جاهز للتصعيد — تواصلي أو صعّدي'))) return false;
+    return !history?.has('إتمام المهمة اليومية: '+task.action);
+  });
+}
+
 function renderDailyCenter(){
   const mount = $('dailyCenterMount');
   if(!mount) return;
   const done = _getDailyDone();
   const all = buildDailyTasks();
-  const pending = all.filter(t => !done.includes(t.key));
+  const pending = pendingDailyTasks(all,done);
   const doneCount = all.length - pending.length;
   const todayLabel = new Date().toLocaleDateString('ar-SA', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
   const catNames = { follow:'متابعات اليوم', late:'تجاوزت المهلة', disc:'مناقشات مجدولة', division:'متابعة التقسيم المختص', directive:'تحديث توجيهات', report:'تقارير مستحقة' };
@@ -4939,35 +5006,58 @@ function renderNewTopicTimeInfo(){
   box.textContent = 'مدة الرد المرتبطة بالمؤشر: '+days+' يوم عمل — يبدأ الاحتساب من '+fmtDate(start);
 }
 
+function insertUniqueTopicEntry(collection, record, fields){
+  const normalize=value=>String(value==null?'':value).trim();
+  const records=collection==='topics' ? [...D.topics,...(D.archivedTopics||[])] : D[collection];
+  const duplicate=records.some(existing=>fields.split(',').every(key=>{
+    let value=existing[key];
+    if(collection==='topics'){
+      if(key==='correspondenceDirection') value=value||'in';
+      if(key==='receivedFollowDate') value=value||existing.date;
+      if(key==='priority'||key==='confidentiality') value=value||'normal';
+      if(key==='slaMode') value=value||(existing.correspondenceDirection==='out'?'none':'kpi');
+    }
+    return normalize(value)===normalize(record[key]);
+  }));
+  if(duplicate){ alert('⚠️ يوجد سجل مطابق بالفعل؛ لم تتم إضافة نسخة مكررة.'); return false; }
+  D[collection].push(record);
+  return true;
+}
+
 function addTopic() {
   if(!requireAdmin()) return;
   const title = val('tNewTitle').trim();
   const from = val('tNewFrom').trim();
-  const transactionType = val('tNewTransactionType') || 'followup';
+  const selectedType = val('tNewTransactionType') || 'incoming';
+  const transactionType = ['incoming','outgoing'].includes(selectedType) ? 'followup' : selectedType;
+  if(!['followup','directive','discussion','memo'].includes(transactionType)) return;
   if(!title) { alert('⚠️ يرجى ملء عنوان المعاملة'); return; }
   if(transactionType === 'directive' && !from) { alert('⚠️ يرجى ملء الجهة المختصة لهذه المعاملة'); return; }
   const baseId = Date.now() + Math.random();
   const date = val('tNewDate') || localDateKey(new Date());
 
   if(transactionType === 'directive') {
-    D.directives.push({ id:baseId, transactionType:'directive', date, month:_monthFromISO(date),
+    const record = { id:baseId, transactionType:'directive', date, month:_monthFromISO(date),
       ref:val('tNewDocNo').trim(), dept:from || val('tNewToEntity').trim(), due:'', dueDate:'', subj:title,
       action:val('tNewNote').trim(), status:'new', note:val('tNewNote').trim(), followLog:[],
-      sourceRecord:'topic-entry', recordId:baseId, receivedDate:date, presidentDirectionDate:val('tNewFollowStart')||'' });
+      sourceRecord:'topic-entry', recordId:baseId, receivedDate:date, presidentDirectionDate:val('tNewFollowStart')||'' };
+    if(!insertUniqueTopicEntry('directives', record, 'subj,date,ref,dept,note,presidentDirectionDate')) return;
     renderDirectivesTable(); refreshDirReport();
   } else if(transactionType === 'discussion') {
-    D.discussions.push({ id:baseId, transactionType:'discussion', title, date, status:'upcoming',
-      note:val('tNewNote').trim(), attendees:'', sourceRecord:'topic-entry', recordId:baseId, presidentDirectionDate:val('tNewFollowStart')||'' });
+    const record = { id:baseId, transactionType:'discussion', title, date, status:'upcoming',
+      note:val('tNewNote').trim(), attendees:'', sourceRecord:'topic-entry', recordId:baseId, presidentDirectionDate:val('tNewFollowStart')||'' };
+    if(!insertUniqueTopicEntry('discussions', record, 'title,date,note,presidentDirectionDate')) return;
     renderDiscussions();
   } else if(transactionType === 'memo') {
-    D.memos.push({ id:baseId, transactionType:'memo', ref:val('tNewDocNo').trim(), date, type:'out', status:'new',
+    const record = { id:baseId, transactionType:'memo', ref:val('tNewDocNo').trim(), date, type:'out', status:'new',
       subject:title, to:val('tNewToEntity').trim(), priority:val('tNewPriority')||'normal', notes:val('tNewNote').trim(),
-      attachments:[], createdAt:new Date().toISOString(), sourceRecord:'topic-entry', recordId:baseId });
+      attachments:[], createdAt:new Date().toISOString(), sourceRecord:'topic-entry', recordId:baseId };
+    if(!insertUniqueTopicEntry('memos', record, 'subject,date,ref,to,notes,priority')) return;
     renderMemosTable();
   } else {
-    const incomingEntry=currentTopicsView!=='outgoing';
-    const topicType=incomingEntry?'int':val('tNewType');
-    const correspondenceDirection=incomingEntry?'in':val('tNewCorrespondenceDirection');
+    const incomingEntry=selectedType!=='outgoing';
+    const topicType=incomingEntry?'int':'ext';
+    const correspondenceDirection=incomingEntry?'in':'out';
     if(!['int','ext','both'].includes(topicType)){ alert('⚠️ حددي هل المتابعة داخلية أم خارجية'); return; }
     if(topicType!=='int' && !['in','out'].includes(correspondenceDirection)){ alert('⚠️ حددي هل المراسلة الخارجية واردة أم صادرة'); return; }
     if(correspondenceDirection==='out' && !val('tNewToEntity').trim()){ alert('⚠️ يرجى ملء الجهة الصادر إليها'); return; }
@@ -4976,23 +5066,21 @@ function addTopic() {
     const slaMode = noKpi ? 'none' : (val('tNewSlaMode') || 'kpi');
     const slaDays = noKpi ? null : (parseInt(val('tNewSlaDays'),10) || null);
     if(!noKpi && slaMode!=='kpi' && !slaDays){ alert('⚠️ حدّدي عدد أيام العمل للرد (حسب التوجيه أو الخطاب)'); return; }
-    D.topics.push({ id:baseId, transactionType:'followup', title, from, docNo:val('tNewDocNo').trim(),
+    const record = { id:baseId, transactionType:'followup', title, from, docNo:val('tNewDocNo').trim(),
       toEntity:val('tNewToEntity').trim(), taqseemName:val('tNewTaqseem').trim(), priority:val('tNewPriority')||'normal',
       confidentiality:val('tNewConf')||'normal', date, receivedFollowDate:val('tNewReceivedFollowDate') || date,
-      followStart:val('tNewFollowStart') || '', type:topicType,
+      followStart:noKpi ? '' : (val('tNewFollowStart') || ''), type:topicType,
       followScope:topicType==='both' ? 'both' : (topicType==='int' ? 'internal' : 'external'),
       correspondenceDirection,
       externalEntities:[], slaMode, slaDays:(slaMode!=='kpi') ? slaDays : null, kpi:(slaMode==='kpi') ? val('tNewKpi') : '',
-      note:val('tNewNote'), status:'new', followups:[], sheet:'مُضاف يدوياً', recordId:baseId });
-    openTopicsView(correspondenceDirection==='out' ? 'outgoing' : 'incoming');
+      note:val('tNewNote'), status:'new', followups:[], sheet:'مُضاف يدوياً', recordId:baseId };
+    if(!insertUniqueTopicEntry('topics', record, 'title,from,date,docNo,toEntity,correspondenceDirection,note,receivedFollowDate,followStart,taqseemName,priority,confidentiality,slaMode,slaDays,kpi')) return;
+    renderTopicsTable();
   }
   clearFields(['tNewTitle','tNewFrom','tNewDate','tNewReceivedFollowDate','tNewFollowStart','tNewNote','tNewDocNo','tNewToEntity','tNewTaqseem','tNewSlaDays']);
-  if(transactionType==='followup'){
-    $('tNewType').value=currentTopicsView==='outgoing'?'ext':'int';
-    $('tNewCorrespondenceDirection').value=currentTopicsView==='outgoing'?'out':'in';
-    toggleCorrespondenceDirection('tNew');
-  }
-  refreshDashboard(); refreshAllReports(); autoSave();
+  syncNewTransactionType();
+  closeDailyTopicEntry();
+  refreshDashboard(); refreshAllReports(); renderDailyCenter(); autoSave();
   recordActivityAction('إضافة '+({followup:'موضوع متابعة',directive:'توجيه رئيس',discussion:'مناقشة رئيس',memo:'مذكرة داخلية'}[transactionType]), title);
   alert('✅ تم إنشاء السجل مرة واحدة وإيداعه في القسم الخاص بنوع المعاملة.');
 }
