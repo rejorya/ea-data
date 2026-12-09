@@ -1841,11 +1841,16 @@ async function protParseRemote(text){
 // فحص data.json العام: يرجع الغلاف المشفر، أو null إن كانت بيانات غير مشفرة، ويرمي خطأ إن تعذّر الاتصال
 async function protProbe(){
   const cfg=getGitHubConfig();
-  const res=await fetch('https://raw.githubusercontent.com/'+encodeURIComponent(cfg.user)+'/'+encodeURIComponent(cfg.repo)+'/main/'+GH_DATA_FILE+'?t='+Date.now(),{cache:'no-store'});
-  if(!res.ok) throw new Error('unreachable '+res.status);
-  const text=await res.text(); if(!text.trim()) return null;
-  let o; try{o=JSON.parse(text);}catch(e){return null;}
-  return protIsEnv(o)?o:null;
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),15000);
+  try{
+    const res=await fetch('https://raw.githubusercontent.com/'+encodeURIComponent(cfg.user)+'/'+encodeURIComponent(cfg.repo)+'/main/'+GH_DATA_FILE+'?t='+Date.now(),{cache:'no-store',signal:controller.signal});
+    if(!res.ok) throw new Error('unreachable '+res.status);
+    const raw=await res.text();
+    if(!raw.trim()) throw new Error('ملف البيانات فارغ');
+    const o=JSON.parse(raw);
+    return protIsEnv(o)?o:null;
+  }finally{clearTimeout(timer);}
 }
 // فتح الغلاف بدور معيّن؛ يرجع true عند النجاح
 async function protOpenSession(env,secret,role){
@@ -3969,7 +3974,7 @@ async function doGuestLoginInternal() {
   const err=$('loginErr');
   if(!code){if(err){err.textContent='⚠️ أدخلي رمز دخول الزائر';err.classList.add('on');err.style.display='block';}return false;}
   try {
-    let env; try{ env=await protProbe(); }catch(pe){ env=undefined; }
+    let env; try{ env=await protProbe(); }catch(pe){ throw new Error('تعذر الاتصال ببيانات GitHub. أعيدي المحاولة بعد التحقق من الاتصال.'); }
     if(env){
       if(!await protOpenSession(env,code,'visitor')){
         if(err){err.textContent='❌ رمز الزائر غير صحيح أو أُلغي';err.classList.add('on');err.style.display='block';}
@@ -4018,7 +4023,7 @@ async function doLoginInternal(e) {
     return false;
   }
   try {
-    let env; try{ env=await protProbe(); }catch(pe){ env=undefined; }
+    let env; try{ env=await protProbe(); }catch(pe){ throw new Error('تعذر الاتصال ببيانات GitHub. أعيدي المحاولة بعد التحقق من الاتصال.'); }
     if(env){
       const okOpen=await protOpenSession(env,pass,u.admin?'admin':'delegate');
       if(!okOpen){ if(err) { err.textContent='❌ اسم المستخدم أو كلمة المرور غير صحيحة'; err.classList.add('on'); err.style.display='block'; } return false; }
@@ -4121,6 +4126,7 @@ function closeDailyTopicEntry(){
 
 function syncNewTransactionType(){
   const kind=val('tNewTransactionType');
+  currentTopicsView=kind==='outgoing'?'outgoing':'incoming';
   $('tNewType').value=kind==='outgoing'?'ext':'int';
   $('tNewCorrespondenceDirection').value=kind==='outgoing'?'out':'in';
   toggleCorrespondenceDirection('tNew');
