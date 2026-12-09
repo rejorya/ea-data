@@ -233,7 +233,7 @@ body.viewer-only .print-btn { display: inline-block !important; }
       <button type="button" onclick="doGuestLogin()" style="background:none;border:1px solid #c8d8e8;color:#008F8F;padding:8px 24px;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit">👁️ دخول الزائر بالرمز</button>
     </div>
   </div>
-  <div class="lfoot">هيئة البيئة، سلطنة عُمان — إصدار R10<br><button id="loginDiagBtn" type="button" onclick="checkLoginConnection()" style="border:0;background:none;color:#155b80;text-decoration:underline;cursor:pointer;font:inherit;padding:6px">فحص الاتصال دون إدخال كلمة المرور</button><div id="loginDiagResult" role="status" style="white-space:pre-wrap;color:#334155;text-align:right" dir="rtl"></div></div>
+  <div class="lfoot">هيئة البيئة، سلطنة عُمان — إصدار R11<br><button id="loginDiagBtn" type="button" onclick="checkLoginConnection()" style="border:0;background:none;color:#155b80;text-decoration:underline;cursor:pointer;font:inherit;padding:6px">فحص الاتصال دون إدخال كلمة المرور</button><div id="loginDiagResult" role="status" style="white-space:pre-wrap;color:#334155;text-align:right" dir="rtl"></div></div>
 </div>
 
 <!-- MAIN APP -->
@@ -1794,7 +1794,7 @@ async function decryptGitHubToken(blob,password){
 // ============================================================
 
 // ===== تحديث تلقائي: إن وُجدت نسخة أحدث من الصفحة على الخادم تُحمَّل مباشرة =====
-const APP_BUILD='2026-12-09-r10';
+const APP_BUILD='2026-12-09-r11';
 (async function checkNewBuild(){
   try{
     if(!/^https?:/.test(location.protocol)) return;
@@ -1841,60 +1841,74 @@ async function protParseRemote(text){
 // فحص data.json العام: يرجع الغلاف المشفر، أو null إن كانت بيانات غير مشفرة، ويرمي خطأ إن تعذّر الاتصال
 // قراءة النسخة الحالية من الفرع main عبر مسارين رسميين، دون تجاوز التشفير أو التحقق.
 let _publicCloudRoute='raw';
+let _publicCloudInFlight=null;
+function showCloudReadProgress(message){
+  const login=document.getElementById('loginScreen'),out=document.getElementById('loginDiagResult');
+  if(login && login.style.display!=='none' && out)out.textContent=message;
+}
 async function readPublicCloud(cfg){
+  const repository=cfg.user+'/'+cfg.repo;
+  if(_publicCloudInFlight && _publicCloudInFlight.repository===repository)return _publicCloudInFlight.promise;
+  const promise=readPublicCloudSequential(cfg);
+  _publicCloudInFlight={repository,promise};
+  try{return await promise;}finally{if(_publicCloudInFlight?.promise===promise)_publicCloudInFlight=null;}
+}
+async function readPublicCloudSequential(cfg){
   const repo=encodeURIComponent(cfg.user)+'/'+encodeURIComponent(cfg.repo);
-  const file=encodeURIComponent(GH_DATA_FILE);
-  const stamp=Date.now();
+  const file=encodeURIComponent(GH_DATA_FILE), stamp=Date.now();
   const routes={
-    raw:{url:'https://raw.githubusercontent.com/'+repo+'/main/'+file+'?t='+stamp,headers:{}},
-    api:{url:'https://api.github.com/repos/'+repo+'/contents/'+file+'?ref=main&t='+stamp,headers:{Accept:'application/vnd.github.raw+json'}}
+    raw:{url:'https://raw.githubusercontent.com/'+repo+'/main/'+file+'?t='+stamp,headers:{},headerMs:12000},
+    api:{url:'https://api.github.com/repos/'+repo+'/contents/'+file+'?ref=main&t='+stamp,headers:{Accept:'application/vnd.github.raw+json'},headerMs:20000}
   };
-  // النطاق الرسمي نفسه يستضيف النسخة المشفرة المنشورة من data.json.
-  // لا نقرأ نسخة منشورة من موقع آخر أو إذا كانت إعدادات المستودع مختلفة.
-  if(isOfficialPlatform() &&
-     String(cfg.user).toLowerCase()==='rejorya' && String(cfg.repo).toLowerCase()==='ea-data'){
-    routes.pages={url:location.origin+'/ea-data/'+file,headers:{}};
+  if(isOfficialPlatform()&&String(cfg.user).toLowerCase()==='rejorya'&&String(cfg.repo).toLowerCase()==='ea-data'){
+    routes.pages={url:location.origin+'/ea-data/'+file,headers:{},headerMs:60000};
   }
-  const errors=[], controllers=[];
-  async function read(route){
-    const controller=new AbortController(); controllers.push(controller);
-    const timer=setTimeout(()=>controller.abort(),25000);
+  // لا نحمّل ثلاث نسخ كبيرة في وقت واحد، ولا ننهي الاتصال أثناء تقدم التنزيل.
+  const order=routes.pages?['raw','pages','api']:['raw','api'];
+  const errors=[];
+  for(const route of order){
+    const info=routes[route],controller=new AbortController();
+    let received=0,phase='الاتصال',timeoutReason='';
+    let idleTimer,hardTimer;
+    const abortWith=reason=>{timeoutReason=reason;controller.abort();};
+    const resetIdle=(ms,reason)=>{clearTimeout(idleTimer);idleTimer=setTimeout(()=>abortWith(reason),ms);};
     try{
-      const res=await fetch(routes[route].url,{cache:route==='pages'?'reload':'no-store',headers:routes[route].headers,signal:controller.signal});
-      if(!res.ok) throw new Error('HTTP '+res.status);
-      const bytes=await res.arrayBuffer();
+      showCloudReadProgress('جاري الاتصال بمصدر '+route+'…');
+      resetIdle(info.headerMs,'لا استجابة من الخادم');
+      hardTimer=setTimeout(()=>abortWith('تجاوز الحد الكلي للتنزيل'),180000);
+      const res=await fetch(info.url,{cache:route==='pages'?'reload':'no-store',headers:info.headers,signal:controller.signal});
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      phase='التنزيل';
+      const total=Number(res.headers.get('content-length'))||0;
+      resetIdle(45000,'توقف التنزيل دون تقدّم');
+      showCloudReadProgress('تم الاتصال ('+route+') — جاري تنزيل البيانات المشفّرة…');
+      let bytes;
+      if(res.body&&typeof res.body.getReader==='function'){
+        const reader=res.body.getReader(),chunks=[];
+        while(true){
+          const part=await reader.read();if(part.done)break;
+          chunks.push(part.value);received+=part.value.byteLength;
+          resetIdle(45000,'توقف التنزيل دون تقدّم');
+          showCloudReadProgress('تنزيل '+route+': '+(received/1048576).toFixed(2)+' ميغابايت'+(total&&received<=total?' / '+(total/1048576).toFixed(2):''));
+        }
+        const joined=new Uint8Array(received);let at=0;
+        for(const chunk of chunks){joined.set(chunk,at);at+=chunk.byteLength;}
+        bytes=joined.buffer;
+      }else{
+        bytes=await res.arrayBuffer();received=bytes.byteLength;
+      }
+      phase='فحص الملف';
       const raw=new TextDecoder().decode(bytes),data=JSON.parse(raw);
-      if(!protIsEnv(data) && (route==='pages' || !data || data.enc!==undefined || (!Array.isArray(data.topics)&&!Array.isArray(data.directives)))) throw new Error('invalid data format');
+      if(!protIsEnv(data)&&(route==='pages'||!data||data.enc!==undefined||(!Array.isArray(data.topics)&&!Array.isArray(data.directives))))throw new Error('صيغة بيانات غير صالحة');
+      _publicCloudRoute=route;
+      showCloudReadProgress('اكتمل تنزيل الملف المشفّر ('+route+')');
       return {bytes,raw,data,route,repository:cfg.user+'/'+cfg.repo};
-    }catch(e){errors.push(route+': '+(e.name==='AbortError'?'timeout':e.message));throw e;}
-    finally{clearTimeout(timer);}
+    }catch(e){
+      errors.push(route+': '+(timeoutReason||phase+' — '+e.message)+(received?' ('+(received/1048576).toFixed(2)+' MB)':''));
+    }finally{clearTimeout(idleTimer);clearTimeout(hardTimer);controller.abort();}
   }
-  // أعطِ النسخة المباشرة من main الأولوية إن وصلت سريعاً؛ لا نعلّق الدخول
-  // عند حجب النطاقات الخارجية طالما النسخة الرسمية المشفرة متاحة من Pages.
-  function firstSuccess(promises){
-    return new Promise((resolve,reject)=>{
-      let remaining=promises.length;
-      promises.forEach(p=>Promise.resolve(p).then(resolve,e=>{if(--remaining===0)reject(e);}));
-    });
-  }
-  const live=firstSuccess([read('raw'),read('api')]);
-  let graceTimer;
-  try{
-    const candidates=[live];
-    if(routes.pages) candidates.push(read('pages').then(published=>Promise.race([
-      live.catch(()=>published),
-      new Promise(resolve=>{graceTimer=setTimeout(()=>resolve(published),2500);})
-    ])));
-    const result=await firstSuccess(candidates);
-    _publicCloudRoute=result.route;
-    return result;
-  }catch(e){
-    console.warn('GitHub read unsuccessful:',errors.join(' | '));
-    throw new Error('تعذر الوصول إلى البيانات — '+errors.join(' | ')+(routes.pages?'':' | Pages: خارج رابط المنصة الرسمي'));
-  }finally{
-    clearTimeout(graceTimer);
-    controllers.forEach(c=>c.abort());
-  }
+  console.warn('GitHub read unsuccessful:',errors.join(' | '));
+  throw new Error('تعذر الوصول إلى البيانات — '+errors.join(' | '));
 }
 async function checkLoginConnection(){
   const out=document.getElementById('loginDiagResult'),btn=document.getElementById('loginDiagBtn');
@@ -1902,7 +1916,7 @@ async function checkLoginConnection(){
   try{
     const result=await readPublicCloud(getGitHubConfig());
     out.textContent='نجح الاتصال ('+result.route+') — '+(protIsEnv(result.data)?'ملف مشفّر صالح':'ملف بيانات صالح');
-  }catch(e){out.textContent='R10 — '+e.message;}
+  }catch(e){out.textContent='R11 — '+e.message;}
   finally{btn.disabled=false;}
 }
 let _loginCloudRead=null;
