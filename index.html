@@ -1794,7 +1794,7 @@ async function decryptGitHubToken(blob,password){
 // ============================================================
 
 // ===== تحديث تلقائي: إن وُجدت نسخة أحدث من الصفحة على الخادم تُحمَّل مباشرة =====
-const APP_BUILD='2026-12-07-r7';
+const APP_BUILD='2026-12-09-r8';
 (async function checkNewBuild(){
   try{
     if(!/^https?:/.test(location.protocol)) return;
@@ -1839,18 +1839,39 @@ async function protParseRemote(text){
   }
 }
 // فحص data.json العام: يرجع الغلاف المشفر، أو null إن كانت بيانات غير مشفرة، ويرمي خطأ إن تعذّر الاتصال
+// قراءة النسخة الحالية من الفرع main عبر مسارين رسميين، دون تجاوز التشفير أو التحقق.
+let _publicCloudRoute='raw';
+async function readPublicCloud(cfg){
+  const repo=encodeURIComponent(cfg.user)+'/'+encodeURIComponent(cfg.repo);
+  const file=encodeURIComponent(GH_DATA_FILE);
+  const routes={
+    raw:{url:'https://raw.githubusercontent.com/'+repo+'/main/'+file+'?t='+Date.now(),headers:{}},
+    api:{url:'https://api.github.com/repos/'+repo+'/contents/'+file+'?ref=main&t='+Date.now(),headers:{Accept:'application/vnd.github.raw+json'}}
+  };
+  const order=_publicCloudRoute==='api'?['api','raw']:['raw','api'];
+  const errors=[];
+  for(const route of order){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),route===order[0]?20000:45000);
+    try{
+      const res=await fetch(routes[route].url,{cache:'no-store',headers:routes[route].headers,signal:controller.signal});
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      const bytes=await res.arrayBuffer();
+      const raw=new TextDecoder().decode(bytes);
+      const data=JSON.parse(raw);
+      // لا نعتبر استجابة خطأ أو غلافاً مشفراً ناقصاً بيانات قديمة غير مشفرة.
+      if(!protIsEnv(data) && (!data || data.enc!==undefined || (!Array.isArray(data.topics)&&!Array.isArray(data.directives)))) throw new Error('invalid data format');
+      _publicCloudRoute=route;
+      return {bytes,raw,data};
+    }catch(e){errors.push(route+': '+(e.name==='AbortError'?'timeout':e.message));}
+    finally{clearTimeout(timer);}
+  }
+  console.warn('GitHub read unsuccessful:',errors.join(' | '));
+  throw new Error('تعذر الاتصال ببيانات GitHub عبر المسارين المتاحين.');
+}
 async function protProbe(){
-  const cfg=getGitHubConfig();
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),15000);
-  try{
-    const res=await fetch('https://raw.githubusercontent.com/'+encodeURIComponent(cfg.user)+'/'+encodeURIComponent(cfg.repo)+'/main/'+GH_DATA_FILE+'?t='+Date.now(),{cache:'no-store',signal:controller.signal});
-    if(!res.ok) throw new Error('unreachable '+res.status);
-    const raw=await res.text();
-    if(!raw.trim()) throw new Error('ملف البيانات فارغ');
-    const o=JSON.parse(raw);
-    return protIsEnv(o)?o:null;
-  }finally{clearTimeout(timer);}
+  const result=await readPublicCloud(getGitHubConfig());
+  return protIsEnv(result.data)?result.data:null;
 }
 // فتح الغلاف بدور معيّن؛ يرجع true عند النجاح
 async function protOpenSession(env,secret,role){
@@ -2639,9 +2660,8 @@ async function refreshCloudActivityLog(){
     const blob=await blobRes.json();
     data=await protParseRemote(decodeURIComponent(escape(atob((blob.content||'').replace(/\n/g,'')))));
   }else{
-    const res=await githubSyncFetch('https://raw.githubusercontent.com/'+cfg.user+'/'+cfg.repo+'/main/'+GH_DATA_FILE);
-    if(!res.ok)throw new Error('log content '+res.status);
-    data=await protParseRemote(await res.text());
+    const result=await readPublicCloud(cfg);
+    data=await protParseRemote(result.raw);
   }
   if(!Array.isArray(data.activityLog))throw new Error('invalid activity log');
   D.activityLog=mergeActivityLogs(loadActivityLog(),data.activityLog);
@@ -3408,12 +3428,7 @@ async function downloadFromGitHubPublic() {
   updateGitHubStatus('⬇️ جاري التحميل...', 'info');
   
   try {
-    const _u = cfg.user;
-    const _r = cfg.repo;
-    const res=await githubSyncFetch('https://raw.githubusercontent.com/'+encodeURIComponent(_u)+'/'+encodeURIComponent(_r)+'/main/'+GH_DATA_FILE);
-    if(!res.ok) throw new Error('تعذر تحميل البيانات: '+res.status);
-    const bytes=await res.arrayBuffer();
-    const rawText=new TextDecoder().decode(bytes);
+    const {bytes,raw:rawText}=await readPublicCloud(cfg);
     const fileData={sha:await gitBlobSha(bytes)};
     if(!rawText || !rawText.trim()) {
       showGitHubInfo(
@@ -3965,7 +3980,12 @@ async function runSingleLogin(action,event){
  if(event)event.preventDefault();
  if(_loginInProgress)return false;
  _loginInProgress=true;
- try{return await action(event);}finally{_loginInProgress=false;}
+ const buttons=Array.from(document.querySelectorAll('#loginScreen button'));
+ const states=buttons.map(b=>({b,disabled:b.disabled,text:b.textContent}));
+ buttons.forEach(b=>{b.disabled=true;});
+ const active=event?.submitter||buttons.find(b=>b.matches(action===doGuestLoginInternal?'button[type="button"]':'button[type="submit"]'))||buttons[0];
+ if(active)active.textContent='⏳ جاري التحقق من الاتصال...';
+ try{return await action(event);}finally{states.forEach(({b,disabled,text})=>{b.disabled=disabled;b.textContent=text;});_loginInProgress=false;}
 }
 function doGuestLogin(){return runSingleLogin(doGuestLoginInternal);}
 function doLogin(event){return runSingleLogin(doLoginInternal,event);}
