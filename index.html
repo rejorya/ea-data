@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>نظام التوثيق والمتابعة | مكتب رئيس هيئة البيئة</title>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
@@ -222,15 +222,16 @@ body.viewer-only .print-btn { display: inline-block !important; }
   </div>
   <div class="login-b">
     <div class="lerr" id="loginErr"></div>
+    <div id="loginDiagResult" role="status" aria-live="polite" style="font-size:12px;color:#31647b;text-align:center;margin:0 0 8px;overflow-wrap:anywhere"></div>
     <form onsubmit="doLogin(event)">
       <div class="fg"><label class="lbl">اسم المستخدم</label><input class="ipt" id="loginUser" autocomplete="off"></div>
       <div class="fg"><label class="lbl">كلمة المرور</label><input class="ipt" id="loginPass" type="password"></div>
-      <button class="lbtn" type="submit">🔓 دخول</button>
+      <button class="lbtn" id="loginSubmitBtn" type="submit">🔓 دخول</button>
     </form>
     <div style="margin-top:14px;text-align:center">
       <label for="visitorAccessCode" style="display:block;font-size:12px;margin-bottom:6px">رمز دخول الزائر (اطّلاع فقط)</label>
       <input class="ipt" id="visitorAccessCode" type="password" autocomplete="off" spellcheck="false" placeholder="أدخلي رمز الزائر" style="margin-bottom:8px" onkeydown="if(event.key==='Enter'){event.preventDefault();doGuestLogin()}">
-      <button type="button" onclick="doGuestLogin()" style="background:none;border:1px solid #c8d8e8;color:#008F8F;padding:8px 24px;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit">👁️ دخول الزائر بالرمز</button>
+      <button type="button" id="guestSubmitBtn" onclick="doGuestLogin()" style="background:none;border:1px solid #c8d8e8;color:#008F8F;padding:8px 24px;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit">👁️ دخول الزائر بالرمز</button>
     </div>
   </div>
   <div class="lfoot">هيئة البيئة، سلطنة عُمان — إصدار السجل المركزي ٥</div>
@@ -297,6 +298,7 @@ body.viewer-only .print-btn { display: inline-block !important; }
       </div>
     </div>
     <div class="content">
+      <div id="cloudStartupNotice" hidden role="status" style="margin:0 0 12px;padding:10px 14px;border:1px solid #e3be70;border-radius:8px;color:#835b0c;background:#fff8e8;font-size:12px"></div>
 
 <!-- ============ مركز الإجراءات اليومية ============ -->
 <div class="sec on" id="sec-daily">
@@ -1791,7 +1793,7 @@ async function decryptGitHubToken(blob,password){
 // ============================================================
 
 // ===== تحديث تلقائي: إن وُجدت نسخة أحدث من الصفحة على الخادم تُحمَّل مباشرة =====
-const APP_BUILD='2026-12-13-r15';
+const APP_BUILD='2026-12-16-r16';
 (async function checkNewBuild(){
   try{
     if(!/^https?:/.test(location.protocol)) return;
@@ -1836,13 +1838,80 @@ async function protParseRemote(text){
   }
 }
 // فحص data.json العام: يرجع الغلاف المشفر، أو null إن كانت بيانات غير مشفرة، ويرمي خطأ إن تعذّر الاتصال
+let _publicCloudInFlight=null;
+let _loginCloudRead=null;
+function isOfficialPlatform(){return location.hostname==='rejorya.github.io' && /^\/ea-data(?:\/|$)/.test(location.pathname);}
+function showCloudReadProgress(message){
+  const login=document.getElementById('loginScreen'),out=document.getElementById('loginDiagResult');
+  if(login && login.style.display!=='none' && out)out.textContent=message;
+}
+async function readPublicCloud(cfg){
+  const repository=cfg.user+'/'+cfg.repo;
+  if(_publicCloudInFlight && _publicCloudInFlight.repository===repository)return _publicCloudInFlight.promise;
+  const promise=readPublicCloudSequential(cfg);
+  _publicCloudInFlight={repository,promise};
+  try{return await promise;}finally{if(_publicCloudInFlight?.promise===promise)_publicCloudInFlight=null;}
+}
+async function readPublicCloudSequential(cfg){
+  const repo=encodeURIComponent(cfg.user)+'/'+encodeURIComponent(cfg.repo);
+  const file=encodeURIComponent(GH_DATA_FILE), stamp=Date.now();
+  const routes={
+    raw:{url:'https://raw.githubusercontent.com/'+repo+'/main/'+file+'?t='+stamp,headers:{},headerMs:12000},
+    api:{url:'https://api.github.com/repos/'+repo+'/contents/'+file+'?ref=main&t='+stamp,headers:{Accept:'application/vnd.github.raw+json'},headerMs:20000}
+  };
+  if(isOfficialPlatform()&&String(cfg.user).toLowerCase()==='rejorya'&&String(cfg.repo).toLowerCase()==='ea-data'){
+    routes.pages={url:location.origin+'/ea-data/'+file,headers:{},headerMs:60000};
+  }
+  // لا نحمّل ثلاث نسخ كبيرة في وقت واحد، ولا ننهي الاتصال أثناء تقدم التنزيل.
+  const order=routes.pages?['raw','pages','api']:['raw','api'];
+  const errors=[];
+  for(const route of order){
+    const info=routes[route],controller=new AbortController();
+    let received=0,phase='الاتصال',timeoutReason='';
+    let idleTimer,hardTimer;
+    const abortWith=reason=>{timeoutReason=reason;controller.abort();};
+    const resetIdle=(ms,reason)=>{clearTimeout(idleTimer);idleTimer=setTimeout(()=>abortWith(reason),ms);};
+    try{
+      showCloudReadProgress('جاري الاتصال بمصدر البيانات…');
+      resetIdle(info.headerMs,'لا استجابة من الخادم');
+      hardTimer=setTimeout(()=>abortWith('تجاوز الحد الكلي للتنزيل'),180000);
+      const res=await fetch(info.url,{cache:route==='pages'?'reload':'no-store',headers:info.headers,signal:controller.signal});
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      phase='التنزيل';
+      const total=Number(res.headers.get('content-length'))||0;
+      resetIdle(45000,'توقف التنزيل دون تقدّم');
+      showCloudReadProgress('تم الاتصال — جاري تنزيل البيانات…');
+      let bytes;
+      if(res.body&&typeof res.body.getReader==='function'){
+        const reader=res.body.getReader(),chunks=[];
+        while(true){
+          const part=await reader.read();if(part.done)break;
+          chunks.push(part.value);received+=part.value.byteLength;
+          resetIdle(45000,'توقف التنزيل دون تقدّم');
+          showCloudReadProgress('جاري تنزيل البيانات: '+(received/1048576).toFixed(2)+' ميغابايت'+(total&&received<=total?' / '+(total/1048576).toFixed(2):''));
+        }
+        const joined=new Uint8Array(received);let at=0;
+        for(const chunk of chunks){joined.set(chunk,at);at+=chunk.byteLength;}
+        bytes=joined.buffer;
+      }else{
+        bytes=await res.arrayBuffer();received=bytes.byteLength;
+      }
+      phase='فحص الملف';
+      const raw=new TextDecoder().decode(bytes),data=JSON.parse(raw);
+      if(!protIsEnv(data)&&(route==='pages'||!data||data.enc!==undefined||(!Array.isArray(data.topics)&&!Array.isArray(data.directives))))throw new Error('صيغة بيانات غير صالحة');
+      showCloudReadProgress('اكتمل التنزيل — جاري التحقق من البيانات…');
+      return {bytes,raw,data,route,repository:cfg.user+'/'+cfg.repo};
+    }catch(e){
+      errors.push(route+': '+(timeoutReason||phase+' — '+e.message)+(received?' ('+(received/1048576).toFixed(2)+' MB)':''));
+    }finally{clearTimeout(idleTimer);clearTimeout(hardTimer);controller.abort();}
+  }
+  console.warn('GitHub read unsuccessful:',errors.join(' | '));
+  throw new Error('تعذر الوصول إلى البيانات — '+errors.join(' | '));
+}
 async function protProbe(){
-  const cfg=getGitHubConfig();
-  const res=await fetch('https://raw.githubusercontent.com/'+encodeURIComponent(cfg.user)+'/'+encodeURIComponent(cfg.repo)+'/main/'+GH_DATA_FILE+'?t='+Date.now(),{cache:'no-store'});
-  if(!res.ok) throw new Error('unreachable '+res.status);
-  const text=await res.text(); if(!text.trim()) return null;
-  let o; try{o=JSON.parse(text);}catch(e){return null;}
-  return protIsEnv(o)?o:null;
+  // نحتفظ بالملف في الذاكرة لهذه المحاولة فقط؛ يُستخدم نفسه بعد التحقق، بلا تنزيل ثانٍ.
+  _loginCloudRead=await readPublicCloud(getGitHubConfig());
+  return protIsEnv(_loginCloudRead.data)?_loginCloudRead.data:null;
 }
 // فتح الغلاف بدور معيّن؛ يرجع true عند النجاح
 async function protOpenSession(env,secret,role){
@@ -3390,11 +3459,11 @@ function saveViewerConfig() {
 }
 
 // تحميل البيانات من المستودع العام (بدون Token)
-async function downloadFromGitHubPublic() {
+async function downloadFromGitHubPublic(source=null) {
   if(window._cloudSavePromise) await window._cloudSavePromise;
   // القراءة بدون مفتاح متاحة فقط للمستودع العام. عند وجود مفتاح، نستخدمه مع المستودع المحدد.
   const cfg = getGitHubConfig();
-  if(cfg.token && CU?.admin) { return downloadFromGitHub(); }
+  if(!source && cfg.token && CU?.admin) { return downloadFromGitHub(); }
   // المصدر العام الافتراضي: rejorya/ea-data/main/data.json.
   showGitHubInfo('⬇️ جاري تحميل بيانات السحابة...', 'info');
   updateGitHubStatus('⬇️ جاري التحميل...', 'info');
@@ -3402,10 +3471,10 @@ async function downloadFromGitHubPublic() {
   try {
     const _u = cfg.user;
     const _r = cfg.repo;
-    const res=await githubSyncFetch('https://raw.githubusercontent.com/'+encodeURIComponent(_u)+'/'+encodeURIComponent(_r)+'/main/'+GH_DATA_FILE);
-    if(!res.ok) throw new Error('تعذر تحميل البيانات: '+res.status);
-    const bytes=await res.arrayBuffer();
-    const rawText=new TextDecoder().decode(bytes);
+    const cloud=source || await readPublicCloud(cfg);
+    if(cloud.repository!==_u+'/'+_r) throw new Error('تغيّر مصدر البيانات؛ أعيدي المحاولة');
+    const bytes=cloud.bytes;
+    const rawText=cloud.raw;
     const fileData={sha:await gitBlobSha(bytes)};
     if(!rawText || !rawText.trim()) {
       showGitHubInfo(
@@ -3507,11 +3576,18 @@ async function downloadFromGitHubPublic() {
       📋 ${D.weekly.length} أسبوعي | ${D.monthly.length} شهري<br>
       🕒 آخر تحديث: ${new Date(imported.exportedAt).toLocaleString('ar-SA')}<br>
       👤 المُحدِّث: ${imported.exportedBy || 'غير محدد'}`;
-    showGitHubInfo(stats, 'success');
-    updateGitHubStatus('✅ متزامن', 'success');
+    const fallback=cloud.route==='pages';
+    showGitHubInfo(stats+(fallback?'<br>⚠️ تم التحميل من النسخة المنشورة؛ قد يتأخر نشر آخر تحديث على GitHub Pages.':''),fallback?'warning':'success');
+    updateGitHubStatus(fallback?'⚠️ نسخة منشورة':'✅ متزامن',fallback?'warning':'success');
+    if(source && fallback) {
+      const note=$('cloudStartupNotice');
+      if(note){note.textContent='تم التحميل من النسخة المنشورة على GitHub؛ قد يتأخر ظهور آخر تحديث إذا تعذر الاتصال بالمصدر المباشر.';note.hidden=false;}
+    }
+    return true;
   } catch(e) {
     showGitHubInfo('❌ خطأ: ' + e.message, 'error');
     updateGitHubStatus('❌ فشل', 'error');
+    return false;
   }
 }
 
@@ -3562,24 +3638,11 @@ function finishCloudDisplayRecovery() {
   try { localStorage.setItem(STORAGE_KEY+'_cloud_display_recovery',CLOUD_DISPLAY_RECOVERY); } catch(e) {}
   window._preferCloudVersion=false;
 }
-function initGitHub() {
-  try {
-    window._preferCloudVersion=false; // لا نتجاوز حماية مزامنة الأجهزة
-  } catch(e) { window._preferCloudVersion=false; }
-  // ☁️ تحميل تلقائي من المستودع العام الثابت عند كل دخول.
-  window._cloudLoadConfirmed = false;
-  setTimeout(async () => {
-    try {
-      await downloadFromGitHubPublic();
-    } catch(e) {
-      console.error('GitHub auto-load error:', e);
-    } finally {
-      if(typeof renderDailyCenter === 'function') renderDailyCenter();
-      if(typeof refreshDashboard === 'function') refreshDashboard();
-    }
-  }, 300);
+async function initGitHub(source) {
+  window._preferCloudVersion=false; // لا نتجاوز حماية مزامنة الأجهزة
+  window._cloudLoadConfirmed=false;
+  return await downloadFromGitHubPublic(source);
 }
-
 
 // ============================================================
 //        تصدير/استيراد البيانات المشتركة (JSON)
@@ -3861,11 +3924,26 @@ function applyRoleNavigation(){
   });
 }
 
-function loginAs(u) {
+async function loginAs(u) {
   // لا تفتح واجهة الزائر إلا بعد نجاح التحقق من الرمز في هذه الجلسة.
   if(u && u.id==='guest' && !window._visitorCodeVerified) return false;
   window._visitorCodeVerified=false;
+  if(!_loginCloudRead) throw new Error('لم تُحمّل بيانات السحابة؛ أعيدي المحاولة');
   CU = u;
+  const notice=$('cloudStartupNotice');if(notice)notice.hidden=true;
+  try{
+    showCloudReadProgress('جاري فك التشفير وتجهيز أحدث البيانات…');
+    loadGitHubConfig();
+    setupViewerInterface();
+    if(!await initGitHub(_loginCloudRead) || !window._cloudLoadConfirmed){
+      if(window._cloudConflict) throw new Error('بقيت التعديلات المحلية محفوظة. أعيدي المحاولة لحل تعارض المزامنة');
+      throw new Error('لم يكتمل تحميل بيانات السحابة؛ أعيدي المحاولة');
+    }
+  }catch(ex){
+    CU=null;window._prot=null;window._ghMasterPassword='';window._ghSessionToken='';
+    window._cloudIsEncrypted=false;window._cloudLoadConfirmed=false;
+    throw ex;
+  }
   try{ recordLogin(u.id||'guest', u.name, u.role, u.admin||false); }catch(ex){}
   $('loginScreen').style.display = 'none';
   $('app').classList.add('on');
@@ -3885,12 +3963,7 @@ function loginAs(u) {
     if(CU.admin) showSec('daily', $('menuDaily'));
     else showSec('dash', document.querySelector(".si[onclick*='dash']"));
   }catch(e){}
-  // تحميل البيانات من GitHub دائماً
-  setTimeout(() => {
-    loadGitHubConfig();
-    setupViewerInterface();
-    initGitHub();
-  }, 400);
+  return true;
 }
 
 // بصمة رمز الزائر المعتمد؛ عند نشر بصمة أحدث في data.json تُستخدم الجديدة.
@@ -3957,7 +4030,19 @@ async function runSingleLogin(action,event){
  if(event)event.preventDefault();
  if(_loginInProgress)return false;
  _loginInProgress=true;
- try{return await action(event);}finally{_loginInProgress=false;}
+ const buttons=[$('loginSubmitBtn'),$('guestSubmitBtn')].filter(Boolean);
+ const captions=buttons.map(b=>b.textContent);
+ _loginCloudRead=null;
+ window._cloudLoadConfirmed=false;
+ for(const b of buttons)b.disabled=true;
+ if(buttons[0])buttons[0].textContent='⏳ جاري تحميل البيانات…';
+ try{return await action(event);}
+ finally{
+   _loginCloudRead=null;
+   for(let i=0;i<buttons.length;i++){buttons[i].disabled=false;buttons[i].textContent=captions[i];}
+   showCloudReadProgress('');
+   _loginInProgress=false;
+ }
 }
 function doGuestLogin(){return runSingleLogin(doGuestLoginInternal);}
 function doLogin(event){return runSingleLogin(doLoginInternal,event);}
@@ -3966,7 +4051,7 @@ async function doGuestLoginInternal() {
   const err=$('loginErr');
   if(!code){if(err){err.textContent='⚠️ أدخلي رمز دخول الزائر';err.classList.add('on');err.style.display='block';}return false;}
   try {
-    let env; try{ env=await protProbe(); }catch(pe){ env=undefined; }
+    const env=await protProbe();
     if(env){
       if(!await protOpenSession(env,code,'visitor')){
         if(err){err.textContent='❌ رمز الزائر غير صحيح أو أُلغي';err.classList.add('on');err.style.display='block';}
@@ -3975,11 +4060,14 @@ async function doGuestLoginInternal() {
       $('visitorAccessCode').value='';
       if(err){err.textContent='';err.classList.remove('on');err.style.display='none';}
       window._visitorCodeVerified=true;
-      loginAs({name:'زائر',role:'اطّلاع عام',admin:false,delegate:false,id:'guest'});
+      if(!await loginAs({name:'زائر',role:'اطّلاع عام',admin:false,delegate:false,id:'guest'}))return false;
       startCentralSession({user:'guest',code});
       return false;
     }
-    const expected=await getCurrentVisitorCodeHash();
+    // في صيغة البيانات القديمة نقرأ بصمة الزائر من نفس الملف المُحمّل.
+    const visitorHash=_loginCloudRead.data.visitorCodeHash;
+    const expected=(visitorHash===undefined||visitorHash==='')?VISITOR_CODE_HASH:visitorHash;
+    if(typeof expected!=='string'||! /^[a-f0-9]{64}$/.test(expected))throw new Error('إعدادات رمز الزائر غير صالحة');
     if(await sha256hex(code) !== expected){
       if(err){err.textContent='❌ رمز الزائر غير صحيح';err.classList.add('on');err.style.display='block';}
       $('visitorAccessCode').value=''; return false;
@@ -3987,7 +4075,7 @@ async function doGuestLoginInternal() {
     $('visitorAccessCode').value='';
     if(err){err.textContent='';err.classList.remove('on');err.style.display='none';}
     window._visitorCodeVerified=true;
-    loginAs({name:'زائر',role:'اطّلاع عام',admin:false,delegate:false,id:'guest'});
+    if(!await loginAs({name:'زائر',role:'اطّلاع عام',admin:false,delegate:false,id:'guest'}))return false;
     startCentralSession({user:'guest',code});
   } catch(ex) {
     if(err){err.textContent=ex.message==='لم يُضبط رمز الزائر بعد' ? '⛔ دخول الزائر مغلق حتى يضبط المدير الرمز وينشره على GitHub.' : '❌ تعذر التحقق من رمز الزائر؛ تأكدي من الاتصال وملف data.json المنشور.';err.classList.add('on');err.style.display='block';}
@@ -4015,14 +4103,14 @@ async function doLoginInternal(e) {
     return false;
   }
   try {
-    let env; try{ env=await protProbe(); }catch(pe){ env=undefined; }
+    const env=await protProbe();
     if(env){
       const okOpen=await protOpenSession(env,pass,u.admin?'admin':'delegate');
       if(!okOpen){ if(err) { err.textContent='❌ اسم المستخدم أو كلمة المرور غير صحيحة'; err.classList.add('on'); err.style.display='block'; } return false; }
-      window._ghMasterPassword = u.admin ? pass : ''; loginAs({...u, id:user}); startCentralSession({user,password:pass}); return false;
+      window._ghMasterPassword = u.admin ? pass : ''; if(await loginAs({...u, id:user})) startCentralSession({user,password:pass}); return false;
     }
     const h = await sha256hex(pass);
-    if(h === u.hash) { window._ghMasterPassword = pass; loginAs({...u, id:user}); startCentralSession({user,password:pass}); return false; }
+    if(h === u.hash) { window._ghMasterPassword = pass; if(await loginAs({...u, id:user})) startCentralSession({user,password:pass}); return false; }
     if(err) { err.textContent='❌ اسم المستخدم أو كلمة المرور غير صحيحة'; err.classList.add('on'); err.style.display='block'; }
   } catch(ex) {
     console.error('Login error:', ex);
@@ -4044,6 +4132,8 @@ async function forceLogout(reason) {
   const logoutResult=recordLogout(reason || 'تسجيل خروج عادي');
   
   CU = null;
+  _loginCloudRead=null;
+  window._cloudLoadConfirmed=false;
   window._visitorCodeVerified=false;
   closeMobileMenu();
   window._ghMasterPassword = '';
@@ -8776,7 +8866,7 @@ function importBackup() {
   reader.readAsText(f);
 }
 
-window.addEventListener('load', () => {
+document.addEventListener('DOMContentLoaded', () => {
   loadInitialData(); // استعادة البيانات المحلية، ثم بيانات المنصة المضمّنة إن لم توجد نسخة محلية
   $('loginUser').focus();
   // ربط معاينة الملفات للأفكار
