@@ -339,13 +339,14 @@ body.viewer-only .print-btn { display: inline-block !important; }
   <div class="al al-s" id="dashGreet">✓ مرحباً بك في النظام</div>
   <div id="dailyAssistant"></div>
   <div class="stats">
-    <div class="sc"><div class="sl">إجمالي المواضيع</div><div class="sn" id="d-total">0</div></div>
-    <div class="sc o"><div class="sl">قيد المتابعة</div><div class="sn" id="d-open">0</div></div>
+    <div class="sc"><div class="sl">إجمالي سجل المتابعة (كل التواريخ)</div><div class="sn" id="d-total">0</div></div>
+    <div class="sc o"><div class="sl">غير مغلقة (كل الاتجاهات)</div><div class="sn" id="d-open">0</div></div>
     <div class="sc r"><div class="sl">تجاوزت المهلة</div><div class="sn" id="d-late">0</div></div>
     <div class="sc r"><div class="sl">⚠️ جاهزة للتصعيد</div><div class="sn" id="d-ready">0</div></div>
-    <div class="sc p"><div class="sl">نسبة الإنجاز</div><div class="sn" id="d-pct">0%</div></div>
+    <div class="sc p"><div class="sl">نسبة إغلاق السجل الكلي</div><div class="sn" id="d-pct">0%</div></div>
     <div class="sc t"><div class="sl">توجيهات الرئيس</div><div class="sn" id="d-dirs">0</div></div>
   </div>
+  <div class="card"><div class="ch g"><h2 id="dashYearTitle">حصيلة السنة</h2></div><div class="fs" id="dashYearMetrics"></div></div>
   <div class="card">
     <div class="ch b"><h2>📂 آخر المواضيع المفتوحة</h2></div>
     <div class="tb"><table>
@@ -613,12 +614,12 @@ body.viewer-only .print-btn { display: inline-block !important; }
 
   <!-- الإحصائيات -->
   <div class="stats">
-    <div class="sc"><div class="sl">مواضيع جديدة</div><div class="sn" id="w-new">0</div></div>
-    <div class="sc g"><div class="sl">منتهية</div><div class="sn" id="w-cl">0</div></div>
-    <div class="sc o"><div class="sl">قيد الإجراء</div><div class="sn" id="w-op">0</div></div>
+    <div class="sc"><div class="sl">واردة محالة هذا الأسبوع</div><div class="sn" id="w-new">0</div></div>
+    <div class="sc g"><div class="sl">أُغلقت خلال الأسبوع</div><div class="sn" id="w-cl">0</div></div>
+    <div class="sc o"><div class="sl">من المحالة لم يثبت إغلاقها</div><div class="sn" id="w-op">0</div></div>
     <div class="sc r"><div class="sl">مصعّدة</div><div class="sn" id="w-esc">0</div></div>
     <div class="sc p"><div class="sl">مناقشات الرئيس</div><div class="sn" id="w-disc">0</div></div>
-    <div class="sc t"><div class="sl">الإجمالي الكلي</div><div class="sn" id="w-tot">0</div></div>
+    <div class="sc t"><div class="sl">أُغلق من محالة الأسبوع</div><div class="sn" id="w-tot">0</div></div>
   </div>
 
   <!-- نسبة الإنجاز -->
@@ -637,8 +638,8 @@ body.viewer-only .print-btn { display: inline-block !important; }
 
   <!-- جداول -->
   <div class="card">
-    <div class="ch b"><h2>📋 المواضيع المستلمة</h2></div>
-    <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>التاريخ</th><th>متابعات</th></tr></thead><tbody id="w-new-list"></tbody></table></div>
+    <div class="ch b"><h2>📋 المواضيع المحالة للمتابعة خلال الأسبوع</h2></div>
+    <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>تاريخ توجيه الرئيس</th><th>متابعات</th></tr></thead><tbody id="w-new-list"></tbody></table></div>
   </div>
   <div class="card">
     <div class="ch g"><h2>✅ المواضيع المنتهية</h2></div>
@@ -646,11 +647,11 @@ body.viewer-only .print-btn { display: inline-block !important; }
   </div>
   <div class="card">
     <div class="ch r"><h2>🔺 المواضيع المصعّدة</h2></div>
-    <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>تاريخ الاستلام</th></tr></thead><tbody id="w-esc-list"></tbody></table></div>
+    <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>تاريخ توجيه الرئيس</th></tr></thead><tbody id="w-esc-list"></tbody></table></div>
   </div>
   <div class="card">
     <div class="ch o"><h2>⏳ المواضيع قيد الإجراء</h2></div>
-    <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>الاستلام</th><th>متابعات</th></tr></thead><tbody id="w-op-list"></tbody></table></div>
+    <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>تاريخ توجيه الرئيس</th><th>متابعات</th></tr></thead><tbody id="w-op-list"></tbody></table></div>
   </div>
 
   <!-- ملاحظات -->
@@ -687,7 +688,8 @@ body.viewer-only .print-btn { display: inline-block !important; }
 
 <!-- ============ MONTHLY REPORT ============ -->
 <div class="sec" id="sec-monthly">
-  <div class="al al-i">📊 التقرير الشهري — يحدّث تلقائياً</div>
+  <div class="al al-i">📊 التقرير الشهري — بحسب تاريخ توجيه الرئيس للمتابعة.</div>
+  <div class="al al-i" id="m-period-definition"></div>
   
   <div class="card">
     <div class="ch g"><h2>📅 تحديد الشهر</h2></div>
@@ -702,11 +704,13 @@ body.viewer-only .print-btn { display: inline-block !important; }
   </div>
 
   <div class="stats">
-    <div class="sc"><div class="sl">إجمالي المعاملات</div><div class="sn" id="m-tot">0</div></div>
+    <div class="sc"><div class="sl">الواردة المحالة للمتابعة</div><div class="sn" id="m-tot">0</div></div>
     <div class="sc"><div class="sl">داخلي</div><div class="sn" id="m-int">0</div></div>
     <div class="sc"><div class="sl">خارجي</div><div class="sn" id="m-ext">0</div></div>
-    <div class="sc g"><div class="sl">منتهية</div><div class="sn" id="m-don">0</div></div>
-    <div class="sc o"><div class="sl">قيد الإجراء</div><div class="sn" id="m-op">0</div></div>
+    <div class="sc"><div class="sl">داخلي وخارجي</div><div class="sn" id="m-both">0</div></div>
+    <div class="sc"><div class="sl">غير محدد المسار</div><div class="sn" id="m-unknown">0</div></div>
+    <div class="sc g"><div class="sl">أُغلق من المحالة</div><div class="sn" id="m-don">0</div></div>
+    <div class="sc o"><div class="sl">لم يثبت إغلاقها</div><div class="sn" id="m-op">0</div></div>
     <div class="sc p"><div class="sl">مناقشات الرئيس</div><div class="sn" id="m-disc">0</div></div>
   </div>
 
@@ -717,7 +721,7 @@ body.viewer-only .print-btn { display: inline-block !important; }
         <div>
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
             <div style="font-size:32px;font-weight:700;color:var(--green)" id="m-pct">0%</div>
-            <div style="font-size:13px;color:#666">نسبة الإنجاز الشهرية</div>
+            <div style="font-size:13px;color:#666">نسبة إغلاق المحالة خلال الشهر</div>
           </div>
           <div class="pw" style="height:14px"><div class="pb" id="m-pct-bar" style="width:0%"></div></div>
         </div>
@@ -733,12 +737,12 @@ body.viewer-only .print-btn { display: inline-block !important; }
   </div>
 
   <div class="card">
-    <div class="ch g"><h2>✅ المواضيع المُنجزة هذا الشهر</h2></div>
+    <div class="ch g"><h2>✅ أُغلقت من المواضيع المحالة هذا الشهر</h2></div>
     <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>تاريخ الإغلاق</th></tr></thead><tbody id="m-don-list"></tbody></table></div>
   </div>
   <div class="card">
     <div class="ch o"><h2>⏳ مواضيع قيد الإجراء</h2></div>
-    <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>الاستلام</th><th>متابعات</th></tr></thead><tbody id="m-op-list"></tbody></table></div>
+    <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>تاريخ توجيه الرئيس</th><th>متابعات</th></tr></thead><tbody id="m-op-list"></tbody></table></div>
   </div>
 
   <div class="card adminOnly">
@@ -771,7 +775,8 @@ body.viewer-only .print-btn { display: inline-block !important; }
 
 <!-- ============ QUARTERLY REPORT ============ -->
 <div class="sec" id="sec-quarterly">
-  <div class="al al-i">📈 التقرير الربع/النصف سنوي — يحدّث تلقائياً</div>
+  <div class="al al-i">📈 التقرير الدوري والسنوي — المحالة بحسب تاريخ توجيه الرئيس؛ الوارد والصادر بحسب تاريخ الموضوع.</div>
+  <div class="al al-i" id="q-period-definition"></div>
   
   <div class="card">
     <div class="ch t"><h2>📅 تحديد الفترة</h2></div>
@@ -794,11 +799,11 @@ body.viewer-only .print-btn { display: inline-block !important; }
   </div>
 
   <div class="stats">
-    <div class="sc"><div class="sl">إجمالي المعاملات</div><div class="sn" id="q-tot">0</div></div>
-    <div class="sc g"><div class="sl">منتهية</div><div class="sn" id="q-don">0</div></div>
-    <div class="sc o"><div class="sl">قيد الإجراء</div><div class="sn" id="q-op">0</div></div>
-    <div class="sc r"><div class="sl">متأخرات مرحّلة</div><div class="sn" id="q-car">0</div></div>
-    <div class="sc p"><div class="sl">نسبة الإنجاز</div><div class="sn" id="q-pct">0%</div></div>
+    <div class="sc"><div class="sl">الواردة المحالة للمتابعة</div><div class="sn" id="q-tot">0</div></div>
+    <div class="sc g"><div class="sl">أُغلق من المحالة</div><div class="sn" id="q-don">0</div></div>
+    <div class="sc o"><div class="sl">لم يثبت إغلاقها</div><div class="sn" id="q-op">0</div></div>
+    <div class="sc r"><div class="sl">محالة سابقاً لم يثبت إغلاقها</div><div class="sn" id="q-car">0</div></div>
+    <div class="sc p"><div class="sl">نسبة إغلاق المحالة</div><div class="sn" id="q-pct">0%</div></div>
   </div>
 
   <div class="card">
@@ -806,12 +811,12 @@ body.viewer-only .print-btn { display: inline-block !important; }
     <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>تاريخ الإغلاق</th></tr></thead><tbody id="q-don-list"></tbody></table></div>
   </div>
   <div class="card">
-    <div class="ch r"><h2>⚠ المعاملات المتأخرة المُرحّلة</h2></div>
-    <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>تاريخ الاستلام</th></tr></thead><tbody id="q-car-list"></tbody></table></div>
+    <div class="ch r"><h2>⚠ المعاملات المحالة سابقاً ولم يثبت إغلاقها</h2></div>
+    <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>تاريخ توجيه الرئيس</th></tr></thead><tbody id="q-car-list"></tbody></table></div>
   </div>
   <div class="card">
     <div class="ch o"><h2>⏳ المعاملات قيد الإجراء</h2></div>
-    <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>الاستلام</th></tr></thead><tbody id="q-op-list"></tbody></table></div>
+    <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>تاريخ توجيه الرئيس</th></tr></thead><tbody id="q-op-list"></tbody></table></div>
   </div>
 
   <div class="card adminOnly">
@@ -1793,7 +1798,7 @@ async function decryptGitHubToken(blob,password){
 // ============================================================
 
 // ===== تحديث تلقائي: إن وُجدت نسخة أحدث من الصفحة على الخادم تُحمَّل مباشرة =====
-const APP_BUILD='2026-12-16-r16';
+const APP_BUILD='2026-12-19-r17';
 (async function checkNewBuild(){
   try{
     if(!/^https?:/.test(location.protocol)) return;
@@ -4344,9 +4349,10 @@ function refreshDashboard() {
   });
   if(autoEsc > 0) saveToStorage();
   
-  const open = D.topics.filter(t => t.status !== 'closed');
-  const closed = D.topics.filter(t => t.status === 'closed');
-  const total = D.topics.length;
+  const registry = collectTopicsForExcel().filter(isOperationalReportTopic);
+  const open = registry.filter(t => t.status !== 'closed');
+  const closed = registry.filter(t => t.status === 'closed');
+  const total = registry.length;
   const pct = total > 0 ? Math.round((closed.length / total) * 100) : 0;
   
   const newT = open.filter(t => t.status === 'new');
@@ -4356,7 +4362,7 @@ function refreshDashboard() {
   
   setText('d-total', total);
   setText('d-new', newT.length);
-  setText('d-open', open.filter(t=>t.status==='open'||t.status==='div_followed').length);
+  setText('d-open', open.length);
   setText('d-await', awaitT.length);
   setText('d-late', lateT.length);
   setText('d-ready', readyEsc.length);
@@ -4379,6 +4385,24 @@ function refreshDashboard() {
   setText('d-dirs-week', dirsWeek);
   setText('d-dirs-pct', dirs.length ? Math.round(dirsDone/dirs.length*100)+'%' : '0%');
   
+  const year=String(new Date().getFullYear());
+  const annual=getPeriodMetrics(year+'-01-01',year+'-12-31');
+  setText('dashYearTitle','حصيلة '+year+' حتى '+fmtDate(annual.to));
+  if($('dashYearMetrics')) {
+    const items=[
+      ['الواردة بحسب تاريخ الموضوع',annual.registered.length],
+      ['الصادرة بحسب تاريخ الموضوع',annual.registeredOut.length],
+      ['الواردة المحالة للمتابعة',annual.directed.length],
+      ['من المحالة أُغلق',annual.directedClosed.length],
+      ['نسبة إغلاق المحالة',reportPercent(annual.rate)],
+      ['الواردة المغلقة خلال السنة',annual.closedDuring.length],
+      ['إجراءات الوارد',annual.actionsIn.length],
+      ['إجراءات الصادر',annual.actionsOut.length],
+      ['الالتزام بالمدد (KPI)',reportPercent(annual.compliance)],
+      ['إجراءات نطاق تكليفك',annual.personal.total]
+    ];
+    $('dashYearMetrics').innerHTML='<div class="stats">'+items.map(([label,n])=>'<div class="sc"><div class="sl">'+label+'</div><div class="sn">'+n+'</div></div>').join('')+'</div><p style="font-size:12px;color:var(--text2)">محالة للمتابعة = تاريخ توجيه الرئيس. الإغلاق خلال السنة حسب تاريخ الإغلاق وليس عدد المحالة المغلقة. الالتزام من '+annual.eligible+' موضوعاً قابلاً للقياس. إجراءات تكليفك: داخلية '+annual.personal.internal+'، خارجية قبل 8 نوفمبر 2026: '+annual.personal.external+'؛ خارجية من تاريخ التسليم '+annual.personal.externalAfter+' وغير محددة المسار '+annual.personal.unknown+' (غير محتسبة شخصياً).</p>';
+  }
   renderDailyAssistant(open, lateT, readyEsc);
   
   // آخر مواضيع
@@ -6405,30 +6429,20 @@ function refreshWeekly() {
     return;
   }
   
-  const newT = D.topics.filter(t => { const rd = refDate(t); return rd >= from && rd <= to && !t.fromDiscussionId; });
-  const clT = D.topics.filter(t => t.status === 'closed' && t.closedAt >= from && t.closedAt <= to);
-  const escT = D.topics.filter(t => t.status === 'esc');
-  const opT = D.topics.filter(t => t.status !== 'closed');
-  const discT = D.topics.filter(t => t.status === 'disc');
-  const total = D.topics.length;
-  const totalDone = D.topics.filter(t => t.status === 'closed').length;
-  const pct = total > 0 ? Math.round((totalDone / total) * 100) : 0;
-  
-  setText('w-new', newT.length);
-  setText('w-cl', clT.length);
-  setText('w-op', opT.length);
-  setText('w-esc', escT.length);
-  setText('w-disc', discT.length);
-  setText('w-tot', total);
-  setText('w-pct', pct + '%');
-  $('w-pct-bar').style.width = pct + '%';
-  setText('w-pct-desc', `تم إنجاز ${totalDone} من ${total} موضوع`);
+  const p=getPeriodMetrics(from,to);
+  const newT=p.directed, clT=p.closedDuring, opT=p.directedRemaining;
+  const escT=opT.filter(t=>t.status==='esc'||t.status==='ready_esc');
+  const discT=p.discussions, total=newT.length, totalDone=p.directedClosed.length, pct=p.rate;
+  setText('w-new',newT.length); setText('w-cl',clT.length); setText('w-op',opT.length);
+  setText('w-esc',escT.length); setText('w-disc',discT.length); setText('w-tot',totalDone);
+  setText('w-pct',reportPercent(pct)); $('w-pct-bar').style.width=(pct??0)+'%';
+  setText('w-pct-desc','أُغلق '+totalDone+' من '+total+' موضوعاً محالاً للمتابعة خلال الأسبوع. '+periodDefinition(p));
   
   // الجداول
-  $('w-new-list').innerHTML = newT.map((t,i) => `<tr><td>${i+1}</td><td>${t.title}</td><td>${t.from}</td><td>${fmtDate(t.date)}</td><td style="text-align:center">${t.manualCount ?? t.followups.length}</td></tr>`).join('') || noData(5);
+  $('w-new-list').innerHTML = newT.map((t,i) => `<tr><td>${i+1}</td><td>${t.title}</td><td>${t.from}</td><td>${fmtDate(t.followStart)}</td><td style="text-align:center">${t.manualCount ?? t.followups.length}</td></tr>`).join('') || noData(5);
   $('w-cl-list').innerHTML = clT.map((t,i) => `<tr><td>${i+1}</td><td>${t.title}</td><td>${t.from}</td><td>${fmtDate(t.closedAt)}</td></tr>`).join('') || noData(4);
-  $('w-esc-list').innerHTML = escT.map((t,i) => `<tr><td>${i+1}</td><td>${t.title}</td><td>${t.from}</td><td>${fmtDate(t.date)}</td></tr>`).join('') || noData(4);
-  $('w-op-list').innerHTML = opT.slice(0,50).map((t,i) => `<tr><td>${i+1}</td><td>${t.title}</td><td>${t.from}</td><td>${fmtDate(t.date)}</td><td style="text-align:center">${t.manualCount ?? t.followups.length}</td></tr>`).join('') || noData(5);
+  $('w-esc-list').innerHTML = escT.map((t,i) => `<tr><td>${i+1}</td><td>${t.title}</td><td>${t.from}</td><td>${fmtDate(t.followStart)}</td></tr>`).join('') || noData(4);
+  $('w-op-list').innerHTML = opT.slice(0,50).map((t,i) => `<tr><td>${i+1}</td><td>${t.title}</td><td>${t.from}</td><td>${fmtDate(t.followStart)}</td><td style="text-align:center">${t.manualCount ?? t.followups.length}</td></tr>`).join('') || noData(5);
   
   // تحديث جدول التاريخ
   renderWeeklyHistory();
@@ -6440,7 +6454,7 @@ function renderWeeklyHistory() {
     <td style="font-size:11px">${w.from}—${w.to}</td>
     <td>${w.nw}</td><td>${w.cl}</td><td>${w.esc}</td>
     <td>${w.op}</td>
-    <td style="font-weight:700;color:var(--green)">${w.pct}%</td>
+    <td style="font-weight:700;color:var(--green)">${reportPercent(w.pct)}</td>
     <td><button class="btn btn-b" style="padding:3px 8px;font-size:10px" onclick="exportSavedReport('weekly',${i})">📄 Word</button></td>
   </tr>`).join('') || noData(8);
 }
@@ -6459,36 +6473,18 @@ function refreshMonthly() {
   const monthNum = MONTHS.indexOf(month) + 1;
   const prefix = `${year}-${String(monthNum).padStart(2,'0')}`;
   
-  // المستلمة في الشهر
-  const inM = D.topics.filter(t => { const rd = refDate(t); return rd && rd.startsWith(prefix) && !t.fromDiscussionId; });
-  // المغلقة في الشهر (مهما كان تاريخ استلامها)
-  const clM = D.topics.filter(t => t.closedAt && t.closedAt.startsWith(prefix));
-  // من المستلمة في الشهر — كم منها أُغلق فعلياً (هذا هو المعيار الصحيح للنسبة)
-  const closedFromMonth = inM.filter(t => t.status === 'closed');
-  const intM = inM.filter(t => t.type === 'int');
-  const extM = inM.filter(t => t.type === 'ext');
-  const opM = D.topics.filter(t => t.status !== 'closed');
-  const discM = D.topics.filter(t => t.status === 'disc');
-  // النسبة الصحيحة: من المستلمة في الشهر، كم منها أُغلق (مضمونة ≤ 100%)
-  const pct = inM.length > 0 ? Math.round((closedFromMonth.length / inM.length) * 100) : 0;
-  
-  const dirsTot = D.directives.length;
-  const dirsDone = D.directives.filter(d => d.status === 'done').length;
-  const dirsPct = dirsTot > 0 ? Math.round((dirsDone / dirsTot) * 100) : 100;
-  
-  setText('m-tot', inM.length);
-  setText('m-int', intM.length);
-  setText('m-ext', extM.length);
-  setText('m-don', closedFromMonth.length);
-  setText('m-op', inM.filter(t => t.status !== 'closed').length);
-  setText('m-disc', discM.length);
-  setText('m-pct', pct + '%');
-  setText('m-dirpct', dirsPct + '%');
-  $('m-pct-bar').style.width = pct + '%';
-  $('m-dirpct-bar').style.width = dirsPct + '%';
+  const [from,to]=periodBounds(year,[monthNum]);
+  const p=getPeriodMetrics(from,to);
+  const inM=p.directed, clM=p.directedClosed, opM=p.directedRemaining;
+  setText('m-tot',inM.length); setText('m-int',p.scopes.internal); setText('m-ext',p.scopes.external);
+  setText('m-both',p.scopes.both); setText('m-unknown',p.scopes.unknown);
+  setText('m-don',clM.length); setText('m-op',opM.length); setText('m-disc',p.discussions.length);
+  setText('m-pct',reportPercent(p.rate)); setText('m-dirpct',reportPercent(p.dirsRate));
+  $('m-pct-bar').style.width=(p.rate??0)+'%'; $('m-dirpct-bar').style.width=(p.dirsRate??0)+'%';
+  setText('m-period-definition',periodDefinition(p));
   
   $('m-don-list').innerHTML = clM.map((t,i) => `<tr><td>${i+1}</td><td>${t.title}</td><td>${t.from}</td><td>${fmtDate(t.closedAt)}</td></tr>`).join('') || noData(4);
-  $('m-op-list').innerHTML = opM.slice(0,50).map((t,i) => `<tr><td>${i+1}</td><td>${t.title}</td><td>${t.from}</td><td>${fmtDate(t.date)}</td><td style="text-align:center">${t.manualCount ?? t.followups.length}</td></tr>`).join('') || noData(5);
+  $('m-op-list').innerHTML = opM.slice(0,50).map((t,i) => `<tr><td>${i+1}</td><td>${t.title}</td><td>${t.from}</td><td>${fmtDate(t.followStart)}</td><td style="text-align:center">${t.manualCount ?? t.followups.length}</td></tr>`).join('') || noData(5);
   
   renderMonthlyHistory();
 }
@@ -6497,8 +6493,8 @@ function renderMonthlyHistory() {
   $('mHist').innerHTML = D.monthly.map((m, i) => `<tr>
     <td>${m.month} ${m.year}</td>
     <td>${m.tot}</td><td>${m.don}</td><td>${m.op}</td>
-    <td style="font-weight:700;color:var(--green)">${m.pct}%</td>
-    <td style="font-weight:700;color:var(--purple)">${m.dirpct}%</td>
+    <td style="font-weight:700;color:var(--green)">${reportPercent(m.pct)}</td>
+    <td style="font-weight:700;color:var(--purple)">${reportPercent(m.dirpct)}</td>
     <td><button class="btn btn-b" style="padding:3px 8px;font-size:10px" onclick="exportSavedReport('monthly',${i})">📄 Word</button></td>
   </tr>`).join('') || noData(7);
 }
@@ -6528,24 +6524,16 @@ function refreshQuarterly() {
   const months = getQuarterMonths(type);
   const yearStr = String(year);
   
-  // أساس التاريخ: تاريخ الاستلام للمتابعة (refDate) — منطق تقرير المتابعة
-  const inP = D.topics.filter(t => { const rd = refDate(t); return rd && months.some(m => rd.startsWith(`${yearStr}-${m}`)) && !t.fromDiscussionId; });
-  const closedFromPeriod = inP.filter(t => t.status === 'closed');
-  const opP = inP.filter(t => t.status !== 'closed');
-  // المرحّل: كل مفتوح استُلم للمتابعة قبل بداية أول شهر في الفترة
-  const periodStart = `${yearStr}-${months[0]}-01`;
-  const carP = D.topics.filter(t => { const rd = refDate(t); return t.status !== 'closed' && rd && rd < periodStart; });
-  const pct = inP.length > 0 ? Math.round((closedFromPeriod.length / inP.length) * 100) : 0;
-  
-  setText('q-tot', inP.length);
-  setText('q-don', closedFromPeriod.length);
-  setText('q-op', opP.length);
-  setText('q-car', carP.length);
-  setText('q-pct', pct + '%');
+  const [from,to]=periodBounds(yearStr,months);
+  const p=getPeriodMetrics(from,to);
+  const inP=p.directed, closedFromPeriod=p.directedClosed, opP=p.directedRemaining, carP=p.carried;
+  setText('q-tot',inP.length); setText('q-don',closedFromPeriod.length); setText('q-op',opP.length);
+  setText('q-car',carP.length); setText('q-pct',reportPercent(p.rate));
+  setText('q-period-definition',periodDefinition(p));
   
   $('q-don-list').innerHTML = closedFromPeriod.map((t,i) => `<tr><td>${i+1}</td><td>${t.title}</td><td>${t.from}</td><td>${fmtDate(t.closedAt)}</td></tr>`).join('') || noData(4);
-  $('q-car-list').innerHTML = carP.map((t,i) => `<tr><td>${i+1}</td><td>${t.title}</td><td>${t.from}</td><td>${fmtDate(t.date)}</td></tr>`).join('') || noData(4);
-  $('q-op-list').innerHTML = opP.slice(0,50).map((t,i) => `<tr><td>${i+1}</td><td>${t.title}</td><td>${t.from}</td><td>${fmtDate(t.date)}</td></tr>`).join('') || noData(4);
+  $('q-car-list').innerHTML = carP.map((t,i) => `<tr><td>${i+1}</td><td>${t.title}</td><td>${t.from}</td><td>${fmtDate(t.followStart)}</td></tr>`).join('') || noData(4);
+  $('q-op-list').innerHTML = opP.slice(0,50).map((t,i) => `<tr><td>${i+1}</td><td>${t.title}</td><td>${t.from}</td><td>${fmtDate(t.followStart)}</td></tr>`).join('') || noData(4);
   
   renderQuarterlyHistory();
 }
@@ -6554,7 +6542,7 @@ function renderQuarterlyHistory() {
   $('qHist').innerHTML = D.quarterly.map((q, i) => `<tr>
     <td>${q.type}</td><td>${q.year}</td>
     <td>${q.tot}</td><td>${q.don}</td>
-    <td style="font-weight:700;color:var(--green)">${q.pct}%</td>
+    <td style="font-weight:700;color:var(--green)">${reportPercent(q.pct)}</td>
     <td><button class="btn btn-b" style="padding:3px 8px;font-size:10px" onclick="exportSavedReport('quarterly',${i})">📄 Word</button></td>
   </tr>`).join('') || noData(6);
 }
@@ -6609,20 +6597,141 @@ function saveReport(type) {
 // لا يُستبدل بتاريخ الوارد أو تاريخ استلام موظف المتابعة.
 function refDate(t) { return t.followStart || ''; }
 
+/* مصدر موحد للقياس: السجل العام مستقل عن نطاق التكليف الشخصي.
+   تاريخ الموضوع للوارد/الصادر، تاريخ توجيه الرئيس للمحال للمتابعة،
+   وتاريخ الإغلاق/الإجراء للإنجاز الفعلي خلال الفترة. لا نغير البيانات. */
+const EXTERNAL_HANDOVER_DATE = '2026-11-08';
+function reportDate(value) {
+  const x=String(value||'').trim().slice(0,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(x)) return '';
+  const d=new Date(x+'T00:00:00Z');
+  return Number.isFinite(d.getTime()) && d.toISOString().slice(0,10)===x ? x : '';
+}
+function isOperationalReportTopic(t) {
+  return !!t && (!t.transactionType || t.transactionType==='followup') &&
+    !t.fromDiscussionId && t.status!=='disc' &&
+    !/مناقش|مذكرة داخلية/.test(String(t.sheet||''));
+}
+function reportScope(t) {
+  const v=t.followScope||t.type;
+  if(v==='internal'||v==='int') return 'internal';
+  if(v==='external'||v==='ext') return 'external';
+  if(v==='both') return 'both';
+  return t.correspondenceDirection==='out'?'external':'unknown';
+}
+function reportActionScope(t,f) {
+  if(f.scope==='internal'||f.scope==='external') return f.scope;
+  const sc=reportScope(t);
+  return sc==='internal'||sc==='external'?sc:'unknown';
+}
+function getPeriodMetrics(from,to,source) {
+  from=reportDate(from);
+  const today=localDateKey(new Date());
+  to=reportDate(to);
+  if(to && to>today) to=today;
+  const within=v=>{const d=reportDate(v);return !!(from&&to&&d&&d>=from&&d<=to);};
+  const onOrBefore=v=>{const d=reportDate(v);return !!(to&&d&&d<=to);};
+  const all=(source?.topics||collectTopicsForExcel()).filter(isOperationalReportTopic);
+  const incoming=all.filter(t=>t.correspondenceDirection!=='out');
+  const outgoing=all.filter(t=>t.correspondenceDirection==='out');
+  const registered=incoming.filter(t=>within(t.date));
+  const registeredOut=outgoing.filter(t=>within(t.date));
+  const directed=incoming.filter(t=>within(t.followStart));
+  const cumulative=incoming.filter(t=>onOrBefore(t.followStart));
+  const closedByEnd=t=>t.status==='closed'&&onOrBefore(t.closedAt);
+  const directedClosed=directed.filter(closedByEnd);
+  const directedRemaining=directed.filter(t=>!closedByEnd(t));
+  const cumulativeClosed=cumulative.filter(closedByEnd);
+  const cumulativeRemaining=cumulative.filter(t=>!closedByEnd(t));
+  const carried=cumulativeRemaining.filter(t=>reportDate(t.followStart)<from);
+  const closedDuring=incoming.filter(t=>t.status==='closed'&&within(t.closedAt));
+  const closedOut=outgoing.filter(t=>t.status==='closed'&&within(t.closedAt));
+  const actionsIn=[], actionsOut=[];
+  for(const t of all) for(const f of (Array.isArray(t.followups)?t.followups:[])) {
+    if(!within(f.date)) continue;
+    (t.correspondenceDirection==='out'?actionsOut:actionsIn).push({t,f});
+  }
+  const allActions=[...actionsIn,...actionsOut];
+  const personal={internal:0,external:0,externalAfter:0,unknown:0};
+  for(const {t,f} of allActions){
+    const scope=reportActionScope(t,f);
+    if(scope==='internal') personal.internal++;
+    else if(scope==='external') {
+      if(reportDate(f.date)<EXTERNAL_HANDOVER_DATE) personal.external++;
+      else personal.externalAfter++;
+    } else personal.unknown++;
+  }
+  personal.total=personal.internal+personal.external;
+  // حصر الموضوعات وفق تاريخ الحدث، مع إبقاء المسار المشترك منفصلاً عن الإغلاق الشخصي.
+  const scopedCounts=(records,dateField)=> {
+    const c={internal:0,external:0,mixed:0,externalAfter:0,unknown:0};
+    for(const t of records){
+      const scope=reportScope(t);
+      if(scope==='internal')c.internal++;
+      else if(scope==='both')c.mixed++;
+      else if(scope==='external') {
+        if(reportDate(t[dateField])<EXTERNAL_HANDOVER_DATE)c.external++;else c.externalAfter++;
+      }else c.unknown++;
+    }
+    c.confirmedScope=c.internal+c.external;return c;
+  };
+  personal.registered=scopedCounts(registered,'date');
+  personal.directed=scopedCounts(directed,'followStart');
+  personal.closed=scopedCounts(closedDuring,'closedAt');
+  const countScope=(v)=>directed.filter(t=>reportScope(t)===v).length;
+  const scopes={internal:countScope('internal'),external:countScope('external'),both:countScope('both'),unknown:countScope('unknown')};
+  const durations=[]; let eligible=0,onTime=0;
+  for(const t of closedDuring){
+    const start=reportDate(t.followStart),end=reportDate(t.closedAt);
+    if(!start||!end||end<start) continue;
+    const elapsed=businessDaysBetween(start,end);
+    if(!Number.isFinite(elapsed)||elapsed<0) continue;
+    durations.push(elapsed);
+    const limit=getTopicAllowedDays(t);
+    if(limit==null||!Number.isFinite(Number(limit))||Number(limit)<0) continue;
+    eligible++;
+    if(elapsed<=Number(limit)) onTime++;
+  }
+  const pct=(a,b)=>b?Math.round(a/b*100):null;
+  const dirs=(source?.directives||D.directives||[]).filter(d=>within(d.date));
+  const dirsDone=dirs.filter(d=>d.status==='done').length;
+  const discussions=(source?.discussions||D.discussions||[]).filter(d=>within(d.date)&&d.status!=='upcoming');
+  const memos=(source?.memos||D.memos||[]).filter(m=>within(m.date));
+  return {from,to,all,incoming,outgoing,registered,registeredOut,directed,directedClosed,directedRemaining,
+    cumulative,cumulativeClosed,cumulativeRemaining,carried,closedDuring,closedOut,actionsIn,actionsOut,
+    scopes,personal,rate:pct(directedClosed.length,directed.length),cumulativeRate:pct(cumulativeClosed.length,cumulative.length),
+    missingStart:registered.filter(t=>!reportDate(t.followStart)).length,
+    missingClosure:directed.filter(t=>t.status==='closed'&&!reportDate(t.closedAt)).length,
+    average:durations.length?Math.round(durations.reduce((a,b)=>a+b,0)/durations.length*10)/10:null,
+    timed:durations.length,eligible,onTime,compliance:pct(onTime,eligible),
+    withinFive:pct(durations.filter(d=>d<=5).length,durations.length),
+    dirs,dirsDone,dirsRate:pct(dirsDone,dirs.length),discussions,memos};
+}
+function reportPercent(n){ return n==null?'—':n+'%'; }
+function periodDefinition(p){
+  return 'الواردة بتاريخ الموضوع: '+p.registered.length+' | الصادرة: '+p.registeredOut.length+
+    ' | المحالة للمتابعة (وارد): '+p.directed.length+' | الإغلاق الفعلي خلال الفترة (وارد): '+p.closedDuring.length+
+    ' | إجراءات الوارد: '+p.actionsIn.length+' | إجراءات الصادر: '+p.actionsOut.length+
+    ' | الالتزام بالمدد: '+reportPercent(p.compliance)+' ('+p.eligible+' قابلة للقياس).'+
+    (p.missingStart?' ورود بلا تاريخ توجيه: '+p.missingStart+'.':'')+
+    (p.missingClosure?' محالة مغلقة بلا تاريخ إغلاق: '+p.missingClosure+'.':'');
+}
+
+function periodBounds(year,months) {
+  const first=String(months[0]).padStart(2,'0'),last=Number(months[months.length-1]);
+  return [String(year)+'-'+first+'-01',localDateKey(new Date(Number(year),last,0))];
+}
+
+
 function collectWeeklyData() {
   const from = val('wFrom'), to = val('wTo');
-  const newT = D.topics.filter(_notOutgoing).filter(t => { const rd = refDate(t); return rd >= from && rd <= to && !t.fromDiscussionId; });
-  const clT = D.topics.filter(_notOutgoing).filter(t => t.status === 'closed' && t.closedAt >= from && t.closedAt <= to);
-  const escT = D.topics.filter(_notOutgoing).filter(t => t.status === 'esc');
-  const opT = D.topics.filter(_notOutgoing).filter(t => t.status !== 'closed');
-  const discT = D.topics.filter(_notOutgoing).filter(t => t.status === 'disc');
-  const total = D.topics.filter(_notOutgoing).length;
-  const totalDone = D.topics.filter(_notOutgoing).filter(t => t.status === 'closed').length;
-  const pct = total > 0 ? Math.round((totalDone / total) * 100) : 0;
+  const p=getPeriodMetrics(from,to);
+  const newT=p.directed,clT=p.closedDuring,opT=p.directedRemaining;
+  const escT=opT.filter(t=>t.status==='esc'||t.status==='ready_esc');
+  const total=newT.length,pct=p.rate;
   
   // مناقشات الرئيس خلال الأسبوع (من الوحدة المستقلة)، مع رجوع للنص اليدوي
-  const weekDisc = (D.discussions||[]).filter(d => d.date && d.date >= from && d.date <= to && d.status !== 'upcoming')
-                     .sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const weekDisc = p.discussions.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   const autoDiscTxt = weekDisc.map(d => d.title).join('\n');
   const finalDiscTxt = autoDiscTxt || (val('wDiscTxt') || '');
   
@@ -6637,7 +6746,7 @@ function collectWeeklyData() {
     from, to,
     nw: newT.length, cl: clT.length, esc: escT.length,
     lateNow, escNow, avgComplete,
-    op: opT.length, disc: weekDisc.length || discT.length, tot: total, pct,
+    op: opT.length, disc: weekDisc.length, tot: total, pct,
     newTopics: newT, closedTopics: clT, escTopics: escT, openTopics: opT,
     discTxt: finalDiscTxt, notes: val('wNotes'),
     savedAt: new Date().toLocaleDateString('ar-SA')
@@ -6649,32 +6758,24 @@ function collectMonthlyData() {
   const monthNum = MONTHS.indexOf(month) + 1;
   const prefix = `${year}-${String(monthNum).padStart(2,'0')}`;
   
-  const inM = D.topics.filter(_notOutgoing).filter(t => { const rd = refDate(t); return rd && rd.startsWith(prefix) && !t.fromDiscussionId; });
-  // منطق تقرير المتابعة: المنتهي = من وارد الشهر وأُغلق، والمفتوح = من وارد الشهر ولم يُغلق
-  const closedFromMonth = inM.filter(t => t.status === 'closed');
-  const opM = inM.filter(t => t.status !== 'closed');
-  const discM = D.topics.filter(_notOutgoing).filter(t => t.status === 'disc');
-  const pct = inM.length > 0 ? Math.round((closedFromMonth.length / inM.length) * 100) : 0;
-  
-  const dirsTot = D.directives.length;
-  const dirsDone = D.directives.filter(d => d.status === 'done').length;
-  const dirsPct = dirsTot > 0 ? Math.round((dirsDone / dirsTot) * 100) : 100;
+  const [from,to]=periodBounds(year,[monthNum]);
+  const p=getPeriodMetrics(from,to);
+  const inM=p.directed,closedFromMonth=p.directedClosed,opM=p.directedRemaining;
+  const pct=p.rate, dirsPct=p.dirsRate;
   
   // مناقشات الرئيس خلال الشهر (من الوحدة المستقلة)، مع رجوع للنص اليدوي
   // متوسط مدة الإنجاز للمواضيع المغلقة هذا الشهر (أيام عمل)
   let _cd=0,_cn=0;
   closedFromMonth.forEach(t=>{ const rd=refDate(t); if(rd&&t.closedAt){ try{ const d=businessDaysBetween(rd,t.closedAt); if(d>=0&&d<400){_cd+=d;_cn++;} }catch(e){} } });
   const avgComplete = _cn ? Math.round((_cd/_cn)*10)/10 : null;
-  const monthDisc = (D.discussions||[]).filter(d => (d.date||'').startsWith(prefix) && d.status !== 'upcoming')
-                      .sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const monthDisc = p.discussions.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   const autoDiscList = monthDisc.map(d => d.title).join('\n');
   const finalDiscList = autoDiscList || (val('mDiscList') || '');
   
   return {
     month, year,
-    tot: inM.length, int: inM.filter(t => t.type === 'int').length,
-    ext: inM.filter(t => t.type === 'ext').length,
-    don: closedFromMonth.length, op: opM.length, disc: monthDisc.length || discM.length, avgComplete,
+    tot: inM.length, int:p.scopes.internal, ext:p.scopes.external,both:p.scopes.both,unknown:p.scopes.unknown,
+    don: closedFromMonth.length, op: opM.length, disc: monthDisc.length, avgComplete:p.average,
     lateNow: inM.filter(t => { try{ return t.status!=='closed' && getKpiStatus(t).state==='late'; }catch(e){ return false; } }).length,
     escNow: inM.filter(t => t.status==='esc' || t.status==='ready_esc').length,
     pct, dirpct: dirsPct,
@@ -6689,15 +6790,11 @@ function collectQuarterlyData() {
   const months = getQuarterMonths(type);
   const yearStr = String(year);
   
-  const inP = D.topics.filter(_notOutgoing).filter(t => { const rd = refDate(t); return rd && months.some(m => rd.startsWith(`${yearStr}-${m}`)) && !t.fromDiscussionId; });
-  const closedFromPeriod = inP.filter(t => t.status === 'closed');
-  const opP = inP.filter(t => t.status !== 'closed');
-  const periodStart = `${yearStr}-${months[0]}-01`;
-  const carP = D.topics.filter(_notOutgoing).filter(t => { const rd = refDate(t); return t.status !== 'closed' && rd && rd < periodStart; });
-  const pct = inP.length > 0 ? Math.round((closedFromPeriod.length / inP.length) * 100) : 0;
-  // مناقشات سعادة الرئيس خلال الفترة (المنعقدة)
-  const discP = (D.discussions||[]).filter(d => d.date && months.some(m => String(d.date).startsWith(`${yearStr}-${m}`)) && d.status !== 'upcoming')
-                  .sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const [from,to]=periodBounds(yearStr,months);
+  const p=getPeriodMetrics(from,to);
+  const inP=p.directed,closedFromPeriod=p.directedClosed,opP=p.directedRemaining,carP=p.carried;
+  const pct=p.rate;
+  const discP=p.discussions.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   // متوسط مدة الإنجاز (أيام عمل) للمنجز من وارد الفترة
   let _qd=0,_qn=0;
   closedFromPeriod.forEach(t=>{ const rd=refDate(t); if(rd&&t.closedAt){ try{ const d=businessDaysBetween(rd,t.closedAt); if(d>=0&&d<400){_qd+=d;_qn++;} }catch(e){} } });
@@ -6705,16 +6802,13 @@ function collectQuarterlyData() {
   const lateNow = inP.filter(t => { try{ return t.status!=='closed' && getKpiStatus(t).state==='late'; }catch(e){ return false; } }).length;
   const escNow = inP.filter(t => t.status==='esc' || t.status==='ready_esc').length;
   
-  const dirsTot = D.directives.length;
-  const dirsDone = D.directives.filter(d => d.status === 'done').length;
-  const dirsPct = dirsTot > 0 ? Math.round((dirsDone / dirsTot) * 100) : 100;
+  const dirsPct=p.dirsRate;
   
   return {
     type, year,
-    tot: inP.length, int: inP.filter(t => t.type === 'int').length,
-    ext: inP.filter(t => t.type === 'ext').length,
+    tot: inP.length, int:p.scopes.internal, ext:p.scopes.external,both:p.scopes.both,unknown:p.scopes.unknown,
     don: closedFromPeriod.length, op: opP.length, car: carP.length,
-    disc: discP.length, avgComplete, lateNow, escNow,
+    disc: discP.length, avgComplete:p.average, lateNow, escNow,
     pct, dirpct: dirsPct,
     inPeriod: inP, closedPeriod: closedFromPeriod, openTopics: opP, carriedTopics: carP,
     discussions: discP,
@@ -7097,7 +7191,7 @@ function buildQuarterlyHTML(q) {
     <table class="summary-box" cellspacing="6" style="width:100%;border-collapse:separate;border-spacing:8pt;margin:18pt 0"><tr>
       ${[[q.tot,'معاملة واردة خلال الفترة','#008F8F'],[q.don,'أُنجزت وأُغلقت','#1d8349'],[q.op,'قيد الإجراء','#b6950a'],[q.car,'مُرحَّلة من فترات سابقة','#c0392b'],[q.disc||0,'مناقشة مع سعادة الرئيس','#76448a']].map(c=>`<td bgcolor="#eef4fa" valign="top" style="background:#eef4fa;border:1pt solid #d6e2ee;border-top:4pt solid ${c[2]};border-radius:5pt;padding:12pt 8pt;text-align:center;font-size:11pt;color:#33414f"><b style="font-size:22pt;color:${c[2]};display:block;margin-bottom:4pt;font-weight:700">${c[0]}</b>${c[1]}</td>`).join('')}
     </tr></table>
-    <p style="text-align:center;font-size:11.5pt;color:#555;margin:0 0 10pt">📈 نسبة الإنجاز من وارد الفترة: <b style="color:#1d8349">${q.pct}%</b> &nbsp;|&nbsp; 🔴 المتأخر حالياً: <b style="color:#c0392b">${q.lateNow??0}</b> &nbsp;|&nbsp; ⚠️ التصعيدات: <b style="color:#6b7280">${q.escNow??0}</b>${q.avgComplete!=null?` &nbsp;|&nbsp; ⏱ متوسط مدة الإنجاز: <b style="color:#00A6A6">${q.avgComplete} يوم عمل</b>`:''} &nbsp;|&nbsp; 📌 تنفيذ التوجيهات: <b style="color:#76448a">${q.dirpct}%</b></p>
+    <p style="text-align:center;font-size:11.5pt;color:#555;margin:0 0 10pt">📈 نسبة الإنجاز من وارد الفترة: <b style="color:#1d8349">${reportPercent(q.pct)}</b> &nbsp;|&nbsp; 🔴 المتأخر حالياً: <b style="color:#c0392b">${q.lateNow??0}</b> &nbsp;|&nbsp; ⚠️ التصعيدات: <b style="color:#6b7280">${q.escNow??0}</b>${q.avgComplete!=null?` &nbsp;|&nbsp; ⏱ متوسط مدة الإنجاز: <b style="color:#00A6A6">${q.avgComplete} يوم عمل</b>`:''} &nbsp;|&nbsp; 📌 تنفيذ التوجيهات: <b style="color:#76448a">${q.dirpct}%</b></p>
 
     <div class="intro">
       أرفع لكم تقريري عن <b>${label}</b>، متضمناً ملخص جميع المعاملات المستلمة للمتابعة والمنجزة خلال الفترة، وما حضرته من مناقشات مع سعادة الرئيس، والمعاملات المُرحَّلة من فترات سابقة، وما لا يزال قيد الإجراء والمتابعة.
@@ -7110,7 +7204,7 @@ function buildQuarterlyHTML(q) {
     ${inTable}
 
     <h2>ثانياً: ما أنجزته وأغلقته من موضوعات خلال الفترة</h2>
-    <p>أنجزت وأغلقت من وارد الفترة <b>${q.don}</b> موضوعاً بنسبة <b>${q.pct}%</b>:</p>
+    <p>أنجزت وأغلقت من وارد الفترة <b>${q.don}</b> موضوعاً بنسبة <b>${reportPercent(q.pct)}</b>:</p>
     ${doneList}
 
     <h2>ثالثاً: المناقشات والاجتماعات مع سعادة رئيس الهيئة</h2>
@@ -7254,26 +7348,27 @@ let currentReportTitle = '';
 const _notOutgoing=t=>t.correspondenceDirection!=='out'; // المواضيع الصادرة لا تدخل التقارير
 function isFollowupReportTopic(t){return !t.fromDiscussionId && t.status!=='disc' && !/مناقش/.test(t.sheet||'') && _notOutgoing(t);}
 function collectProfessionalReport(from,to) {
-  const unique=new Map();
-  [...(D.topics||[]),...(D.archivedTopics||[])].filter(isFollowupReportTopic).forEach(t=>unique.set(String(t.id),t));
-  const all=JSON.parse(JSON.stringify([...unique.values()].filter(t=>!refDate(t)||String(refDate(t)).slice(0,10)<=to)));
-  const date=d=>String(d||'').slice(0,10);
-  const within=d=>!!date(d)&&date(d)>=from&&date(d)<=to;
-  const received=all.filter(t=>within(refDate(t)));
-  const completed=all.filter(t=>t.status==='closed'&&within(t.closedAt));
-  const active=all.filter(t=>within(refDate(t))||within(t.closedAt)||(t.followups||[]).some(f=>within(f.date)));
-  return {all,received,completed,active,from,to};
+  const p=getPeriodMetrics(from,to);
+  const within=v=>{const d=reportDate(v);return !!(d&&p.from&&p.to&&d>=p.from&&d<=p.to);};
+  const active=p.incoming.filter(t=>within(t.followStart)||within(t.closedAt)||(t.followups||[]).some(f=>within(f.date)));
+  return JSON.parse(JSON.stringify({all:p.cumulative,received:p.directed,completed:p.closedDuring,active,
+    from:p.from,to:p.to,registered:p.registered.length,registeredOut:p.registeredOut.length,
+    closedFrom:p.directedClosed.length,rate:p.rate,actions:p.actionsIn.length,actionsOut:p.actionsOut.length,
+    average:p.average,eligible:p.eligible,onTime:p.onTime,compliance:p.compliance,personal:p.personal,
+    missingStart:p.missingStart,missingClosure:p.missingClosure}));
 }
 function buildProfessionalReport(from,to,title,notes,snapshot) {
   const r=snapshot||collectProfessionalReport(from,to);
+  from=r.from;to=r.to;
   const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const table=(headers,rows)=>'<table class="data-table"><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
   const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
   const completed=r.all.filter(t=>t.status==='closed'&&t.closedAt&&String(t.closedAt).slice(0,10)<=to);
   let body='<h1>'+esc(title)+'</h1><p>الفترة: '+esc(fmtDate(from))+' إلى '+esc(fmtDate(to))+'</p><h2>حجم المتابعة حتى نهاية الفترة</h2>';
-  body+=table(['إجمالي المواضيع','منجز / مغلق','قيد الإجراء','متأخر حاليًا','نسبة الإنجاز'],[[r.all.length,completed.length,r.all.length-completed.length,r.all.filter(t=>t.status!=='closed'&&getKpiStatus(t).state==='late').length,pct(completed.length,r.all.length)]]);
-  body+='<h2>إنجاز الفترة</h2>'+table(['مستلمة خلال الفترة','أُغلقت خلال الفترة','منها مواضيع سابقة','إجراءات متابعة خلال الفترة'],[[r.received.length,r.completed.length,r.completed.filter(t=>refDate(t)&&refDate(t)<from).length,r.all.reduce((n,t)=>n+(t.followups||[]).filter(f=>String(f.date||'').slice(0,10)>=from&&String(f.date||'').slice(0,10)<=to).length,0)]]);
-  body+='<p>نسبة الإنجاز الإجمالية = المغلق ÷ إجمالي المواضيع. إغلاق الموضوع يعني انتهاء إجراء المتابعة المسند وفق الإفادة أو التوجيه المسجل. المؤشر الزمني يبدأ من تاريخ بدء المتابعة؛ لا يُحتسب عند غياب التاريخ أو المدة المستهدفة.</p>';
+  body+=table(['إجمالي الواردة المحالة حتى نهاية الفترة','مغلقة حتى نهاية الفترة','لم يثبت إغلاقها','متأخر حاليًا','نسبة الإغلاق التراكمية'],[[r.all.length,completed.length,r.all.length-completed.length,r.all.filter(t=>t.status!=='closed'&&getKpiStatus(t).state==='late').length,pct(completed.length,r.all.length)]]);
+  body+='<h2>إنجاز الفترة</h2>'+table(['واردة بتاريخ الموضوع','صادرة بتاريخ الموضوع','واردة محالة للمتابعة','أُغلق من المحالة','نسبة إغلاق المحالة','واردة أُغلقت خلال الفترة','إجراءات الوارد','إجراءات الصادر'],[[r.registered??'—',r.registeredOut??'—',r.received.length,r.closedFrom??r.received.filter(t=>t.status==='closed'&&t.closedAt&&t.closedAt<=to).length,reportPercent(r.rate),r.completed.length,r.actions??r.all.reduce((n,t)=>n+(t.followups||[]).filter(f=>String(f.date||'').slice(0,10)>=from&&String(f.date||'').slice(0,10)<=to).length,0),r.actionsOut??'—']]);
+  if(r.personal)body+='<h2>إجراءات نطاق التكليف الشخصي</h2>'+table(['داخلية','خارجية قبل 8 نوفمبر 2026','الإجمالي','خارجية من تاريخ التسليم (مستبعدة)','غير محددة المسار (مستبعدة)'],[[r.personal.internal,r.personal.external,r.personal.total,r.personal.externalAfter,r.personal.unknown]])+'<p>يراعي التصنيف مسار الإجراء أولاً، ثم مسار الموضوع إذا كان محدداً. هذا حصر بحسب نطاق التكليف وليس إثباتاً مستقلاً لهوية منفذ الإجراء.</p>';
+  body+='<p>المحال للمتابعة بحسب تاريخ توجيه الرئيس. نسبة إغلاق المحالة = ما ثبت إغلاقه حتى نهاية الفترة ÷ الواردة المحالة خلالها. الإغلاق خلال الفترة بحسب تاريخ الإغلاق؛ وقد يشمل موضوعات محالة قبلها. مؤشر الالتزام يبدأ من تاريخ توجيه الرئيس؛ لا يُحتسب عند غياب التاريخ أو المدة المستهدفة.</p>';
   [['الواردة',false]].forEach(([name,out])=>{
     const group=r.all.filter(t=>(t.correspondenceDirection==='out')===out);
     const closedByEnd=t=>t.status==='closed'&&t.closedAt&&String(t.closedAt).slice(0,10)<=to;
@@ -7281,7 +7376,7 @@ function buildProfessionalReport(from,to,title,notes,snapshot) {
     const done=r.completed.filter(t=>(t.correspondenceDirection==='out')===out);
     const rows=buildTopicsExportRows(done),eligible=rows.filter(x=>['أُنجز ضمن المدة','أُنجز بعد المدة'].includes(x['نتيجة مؤشر KPI']));
     const onTime=eligible.filter(x=>x['نتيجة مؤشر KPI']==='أُنجز ضمن المدة').length;
-    body+='<h2>المواضيع '+name+'</h2>'+table(['إجمالي القسم','المغلق','نسبة الإنجاز','مستلمة خلال الفترة','أُغلقت خلال الفترة','قابلة لقياس KPI','أُنجزت ضمن المدة','نسبة الالتزام'],[[group.length,group.filter(closedByEnd).length,pct(group.filter(closedByEnd).length,group.length),received.length,done.length,eligible.length,onTime,pct(onTime,eligible.length)]]);
+    body+='<h2>المواضيع '+name+'</h2>'+table(['إجمالي المحالة حتى نهاية الفترة','المغلق حتى نهاية الفترة','نسبة الإغلاق التراكمية','محالة خلال الفترة','أُغلقت خلال الفترة','قابلة لقياس KPI','أُنجزت ضمن المدة','نسبة الالتزام'],[[group.length,group.filter(closedByEnd).length,pct(group.filter(closedByEnd).length,group.length),received.length,done.length,eligible.length,onTime,pct(onTime,eligible.length)]]);
     body+='<p>نسبة الالتزام = المواضيع المغلقة خلال الفترة ضمن المدة ÷ المغلقة خلال الفترة التي تتوفر لها بيانات قياس كاملة. غير القابلة للقياس: '+(done.length-eligible.length)+'.</p>';
     const rowsCompact=r.active.filter(t=>(t.correspondenceDirection==='out')===out).map((t,i)=>{
       const fs=(t.followups||[]).filter(f=>String(f.date||'').slice(0,10)>=from&&String(f.date||'').slice(0,10)<=to).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
@@ -7300,9 +7395,11 @@ function buildProfessionalReport(from,to,title,notes,snapshot) {
 const originalWeeklyCollector=collectWeeklyData,originalMonthlyCollector=collectMonthlyData,originalQuarterCollector=collectQuarterlyData;
 collectWeeklyData=function(){const r=originalWeeklyCollector();r.followSnapshot=collectProfessionalReport(r.from,r.to);return r;};
 collectMonthlyData=function(){const r=originalMonthlyCollector(),m=MONTHS.indexOf(r.month)+1;
- r.followSnapshot=collectProfessionalReport(r.year+'-'+String(m).padStart(2,'0')+'-01',localDateKey(new Date(Number(r.year),m,0)));return r;};
+ const [from,to]=periodBounds(r.year,[m]);r.followSnapshot=collectProfessionalReport(from,to);
+ r.metricsSnapshot=makePeriodSummary(getPeriodMetrics(from,to),'month',[m]);return r;};
 collectQuarterlyData=function(){const r=originalQuarterCollector(),ms=getQuarterMonths(r.type);
- r.followSnapshot=collectProfessionalReport(r.year+'-'+ms[0]+'-01',localDateKey(new Date(Number(r.year),Number(ms[ms.length-1]),0)));return r;};
+ const [from,to]=periodBounds(r.year,ms);r.followSnapshot=collectProfessionalReport(from,to);
+ r.metricsSnapshot=makePeriodSummary(getPeriodMetrics(from,to),'period',ms.map(Number));return r;};
 function buildSavedFollowReport(r,title){
  let snap=r.followSnapshot;
  if(!snap||!snap.all)return '<html lang="ar" dir="rtl"><body><p>هذا التقرير المحفوظ سابقًا لا يحتوي لقطة التفاصيل الكاملة. أعيدي إنشاء التقرير للفترة المطلوبة.</p></body></html>';
@@ -7317,6 +7414,29 @@ buildQuarterlyHTML=r=>buildSavedFollowReport(r,(r.type||'التقرير الدو
 // ============================================================
 //   📘 التقرير السنوي (تصميم الغلاف + المؤشرات + الرسم الشهري + الإنجازات)
 // ============================================================
+
+function makePeriodSummary(p,kind,months){
+  const N=kind==='month'?5:months.length, R=Array(N).fill(0), Reg=Array(N).fill(0), Out=Array(N).fill(0), Cl=Array(N).fill(0), F=Array(N).fill(0), FO=Array(N).fill(0);
+  const bucket=v=>{const d=reportDate(v);if(!d)return -1;return kind==='month'?Math.min(4,Math.floor((Number(d.slice(8,10))-1)/7)):months.indexOf(Number(d.slice(5,7)));};
+  const add=(arr,v)=>{const b=bucket(v);if(b>=0&&b<arr.length)arr[b]++;};
+  for(const t of p.directed)add(R,t.followStart);
+  for(const t of p.registered)add(Reg,t.date);
+  for(const t of p.registeredOut)add(Out,t.date);
+  for(const t of p.closedDuring)add(Cl,t.closedAt);
+  for(const {f} of p.actionsIn)add(F,f.date);
+  for(const {f} of p.actionsOut)add(FO,f.date);
+  const byFrom=new Map();
+  p.registered.forEach(t=>{const k=String(t.from||'').trim();if(k)byFrom.set(k,(byFrom.get(k)||0)+1);});
+  return {from:p.from,to:p.to,R,Reg,Out,Cl,F,FO,tot:p.directed.length,registered:p.registered.length,
+    registeredOut:p.registeredOut.length,closedYear:p.closedDuring.length,closedOut:p.closedOut.length,
+    fuTot:p.actionsIn.length,fuOut:p.actionsOut.length,cfN:p.directedClosed.length,pct:p.rate,avg:p.average,
+    timed:p.timed,within5:p.withinFive,eligible:p.eligible,onTime:p.onTime,compliance:p.compliance,
+    missingStart:p.missingStart,missingClosure:p.missingClosure,scopes:p.scopes,personal:p.personal,
+    top:[...byFrom.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10),discN:p.discussions.length,
+    discDir:p.discussions.filter(d=>d.status==='directive').length,memosN:p.memos.length,
+    dirTot:p.dirs.length,dirPct:p.dirsRate,dirsDone:p.dirsDone};
+}
+
 function buildPeriodHTML(q,kind){
   const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const y=String(q.year), now=new Date();
@@ -7325,39 +7445,21 @@ function buildPeriodHTML(q,kind){
   let months, plabel, kindTitle, bl;
   if(kind==='month'){ const mon1=MN.indexOf(q.month)+1; months=[mon1]; plabel='شهر '+q.month+' '+y+'م'; kindTitle='التقرير الشهري'; bl=['الأسبوع 1','الأسبوع 2','الأسبوع 3','الأسبوع 4','الأسبوع 5']; }
   else { months=getQuarterMonths(q.type).map(Number); const isY=kind==='year', isH=kind==='half'; kindTitle=isY?'التقرير السنوي':(isH?'التقرير النصف سنوي':'التقرير الربع سنوي'); plabel=isY?('عام '+y+'م'):(String(q.type).replace(/\s*\(.*\)/,'')+' '+y+'م'); bl=months.map(m=>MN[m-1]); }
-  const partial=(String(now.getFullYear())===y);
-  const bucket=(ds)=>{ ds=String(ds||''); if(!ds.startsWith(y)) return -1; const m=parseInt(ds.slice(5,7),10); if(!months.includes(m)) return -1; if(kind==='month'){ return Math.min(4,Math.floor((parseInt(ds.slice(8,10),10)-1)/7)); } return months.indexOf(m); };
+  const [from,to]=periodBounds(y,months);
+  const m=q.metricsSnapshot||makePeriodSummary(getPeriodMetrics(from,to),kind,months);
+  const {R,Reg,Out,Cl,F,FO,tot,registered,registeredOut,closedYear,closedOut,fuTot,fuOut,cfN,pct,avg,timed,within5,eligible,onTime,compliance,missingStart,missingClosure,scopes,personal,top,discN,discDir,memosN,dirTot,dirPct,dirsDone}=m;
+  const partial=m.to<to;
   const N=bl.length;
-  const inP=D.topics.filter(_notOutgoing).filter(t=>bucket(rdt(t))>=0);
-  const R=Array(N).fill(0),Cl=Array(N).fill(0),F=Array(N).fill(0);
-  inP.forEach(t=>{R[bucket(rdt(t))]++;});
-  D.topics.filter(_notOutgoing).forEach(t=>{
-    const b=bucket(t.closedAt); if(b>=0) Cl[b]++;
-    (t.followups||[]).forEach(f=>{ const c=bucket(f.date); if(c>=0) F[c]++; });
-  });
   const sum=a=>a.reduce((x,z)=>x+z,0);
-  const tot=inP.length, closedYear=sum(Cl), fuTot=sum(F);
-  const closedFrom=inP.filter(t=>t.status==='closed'), cfN=closedFrom.length;
-  const pct=tot?Math.round(cfN/tot*100):0;
-  const durs=[]; closedFrom.forEach(t=>{ if(t.closedAt){ try{ const d=businessDaysBetween(rdt(t),t.closedAt); if(d>=0&&d<400) durs.push(d); }catch(e){} } });
-  const avg=durs.length?Math.round(durs.reduce((a,b)=>a+b,0)/durs.length*10)/10:0;
-  const within5=durs.length?Math.round(durs.filter(d=>d<=5).length/durs.length*100):0;
-  const ext=inP.filter(t=>t.type==='ext').length, intr=tot-ext;
-  const fm={}; inP.forEach(t=>{const k=String(t.from||'').trim(); if(k) fm[k]=(fm[k]||0)+1;});
-  const top=Object.entries(fm).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  const dl=(D.discussions||[]).filter(d=>bucket(d.date)>=0&&d.status!=='upcoming');
-  const discN=dl.length, discDir=dl.filter(d=>d.status==='directive').length;
-  const memosN=(D.memos||[]).filter(m=>bucket(m.date)>=0).length;
-  const dirTot=(D.directives||[]).length, dirPct=q.dirpct==null?100:q.dirpct;
   // الرسم البياني
   const mx=Math.max(1,...R,...Cl); let svg='<svg viewBox="0 0 700 215" width="100%" xmlns="http://www.w3.org/2000/svg" direction="ltr" style="font-family:Cairo,Tahoma,sans-serif">';
   const stepX=Math.min(56,672/N); for(let i=0;i<N;i++){ const x=(692-42)-i*stepX, hr=R[i]/mx*140, hc=Cl[i]/mx*140;
     svg+=`<rect x="${x}" y="${165-hr}" width="20" height="${hr}" fill="#0f2a4a" rx="2"/><rect x="${x+22}" y="${165-hc}" width="20" height="${hc}" fill="#00A6A6" rx="2"/>`
       +`<text x="${x+10}" y="${160-hr}" font-size="9" text-anchor="middle" fill="#0f2a4a">${R[i]}</text><text x="${x+32}" y="${160-hc}" font-size="9" text-anchor="middle" fill="#00756f">${Cl[i]}</text>`
-      +`<text x="${x+21}" y="182" font-size="9.5" text-anchor="middle" fill="#333">${bl[i]}${(kind!=='month'&&partial&&months[i]-1===now.getMonth())?'*':''}</text>`; }
-  svg+='<line x1="8" y1="165" x2="692" y2="165" stroke="#999"/><rect x="520" y="195" width="10" height="10" fill="#0f2a4a"/><text x="534" y="204" font-size="10">وارد</text><rect x="580" y="195" width="10" height="10" fill="#00A6A6"/><text x="594" y="204" font-size="10">مُغلق</text></svg>';
-  const mrows=bl.map((m,i)=>`<tr><td>${m}${(kind!=='month'&&partial&&months[i]-1===now.getMonth())?'*':''}</td><td class="c">${R[i]}</td><td class="c">${Cl[i]}</td><td class="c">${F[i]}</td></tr>`).join('')
-    +`<tr><td><b>الإجمالي</b></td><td class="c"><b>${sum(R)}</b></td><td class="c"><b>${sum(Cl)}</b></td><td class="c"><b>${sum(F)}</b></td></tr>`;
+      +`<text x="${x+21}" y="182" font-size="9.5" text-anchor="middle" fill="#333">${bl[i]}${(kind!=='month'&&partial&&months[i]===Number(m.to.slice(5,7)))?'*':''}</text>`; }
+  svg+='<line x1="8" y1="165" x2="692" y2="165" stroke="#999"/><rect x="520" y="195" width="10" height="10" fill="#0f2a4a"/><text x="534" y="204" font-size="10">محال</text><rect x="580" y="195" width="10" height="10" fill="#00A6A6"/><text x="594" y="204" font-size="10">مُغلق</text></svg>';
+  const mrows=bl.map((label,i)=>`<tr><td>${label}${(kind!=='month'&&partial&&months[i]===Number(m.to.slice(5,7)))?'*':''}</td><td class="c">${Reg[i]}</td><td class="c">${Out[i]}</td><td class="c">${R[i]}</td><td class="c">${Cl[i]}</td><td class="c">${F[i]}</td><td class="c">${FO[i]}</td></tr>`).join('')
+    +`<tr><td><b>الإجمالي</b></td>${[Reg,Out,R,Cl,F,FO].map(a=>'<td class="c"><b>'+sum(a)+'</b></td>').join('')}</tr>`;
   const erows=top.map((e,i)=>`<tr><td class="c">${i+1}</td><td>${esc(e[0])}</td><td class="c">${e[1]}</td></tr>`).join('')||'<tr><td colspan="3" class="c">لا توجد بيانات</td></tr>';
   const defAch=['تطوير منصة سجل المواضيع الواردة ومنصة توثيق المتابعة (منصة التنسيق والمتابعة التنفيذية الذكية) واستخدامهما فعلياً في العمل.','إعداد دليل إجراءات إدارة ومتابعة المعاملات المؤسسية (EA/PO/PRC-001) وإرساله لمدير المكتب.','إعداد التقارير الأسبوعية والشهرية والربع سنوية وتقارير متابعة تنفيذ توجيهات رئيس الهيئة.','تصميم منصة التشغيل الذكي المتكاملة لمكتب رئيس الهيئة (قيد الإجراء).','تصميم منصة مركز الطوارئ البيئية (قيد الإجراء).'];
   const ach=(q.summary&&q.summary.trim())?('<div class="item"><p>'+esc(q.summary).replace(/\n/g,'<br>')+'</p></div>'):(kind==='year'?('<div class="item"><ul>'+defAch.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul></div>'):'');
@@ -7374,18 +7476,26 @@ function buildPeriodHTML(q,kind){
   return `<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>${kindTitle} — ${esc(plabel)}</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet"><style>${css}</style></head><body>
 <div class="cover"><div class="k">هيئة البيئة · مكتب رئيس الهيئة</div><h1>${kindTitle}<br>للأعمال والإنجازات</h1><div class="k">${esc(plabel)}</div><div class="n">رحاب نصيب سليم الفرج</div><div class="r">أخصائية تنسيق ومتابعة — مكتب رئيس الهيئة</div><div class="r" style="margin-top:40px">تاريخ الإعداد: ${today}</div></div>
 <h2>أولاً: الأعمال التشغيلية في أرقام</h2>
-<div class="cards"><div class="card"><b>${tot}</b><span>موضوعاً واردًا تم تسجيله ومتابعته</span></div><div class="card"><b>${closedYear}</b><span>موضوعاً أُغلق خلال الفترة</span></div><div class="card"><b>${fuTot.toLocaleString('en-US')}</b><span>إجراء متابعة موثّق</span></div><div class="card"><b>${dirTot}</b><span>توجيهاً لرئيس الهيئة (${dirPct}% منفذ)</span></div></div>
-<div class="cards"><div class="card"><b>${cfN}</b><span>من الواردات أُغلق (${pct}%)</span></div><div class="card"><b>${avg}</b><span>يوم عمل متوسط مدة الإغلاق</span></div><div class="card"><b>${memosN}</b><span>مذكرة داخلية موثّقة</span></div><div class="card"><b>${discN}</b><span>مناقشة وُثّقت مع الرئيس</span></div></div>
-<p class="note">الأرقام مستخرجة من المنصة بتاريخ ${today}.${partial?' الشهر الحالي* جزئي.':''}</p>
+<div class="cards"><div class="card"><b>${registered}</b><span>واردة بحسب تاريخ الموضوع</span></div><div class="card"><b>${registeredOut}</b><span>صادرة بحسب تاريخ الموضوع</span></div><div class="card"><b>${tot}</b><span>واردة محالة للمتابعة</span></div><div class="card"><b>${cfN}</b><span>أُغلق من المحالة (${reportPercent(pct)})</span></div></div>
+<div class="cards"><div class="card"><b>${closedYear}</b><span>واردة أُغلقت خلال الفترة</span></div><div class="card"><b>${closedOut}</b><span>صادرة أُغلقت خلال الفترة</span></div><div class="card"><b>${fuTot.toLocaleString('en-US')}</b><span>إجراءات الوارد</span></div><div class="card"><b>${fuOut.toLocaleString('en-US')}</b><span>إجراءات الصادر</span></div></div>
+<div class="cards"><div class="card"><b>${reportPercent(compliance)}</b><span>الالتزام بالمدد (KPI)</span></div><div class="card"><b>${avg??'—'}</b><span>متوسط أيام العمل من التوجيه للإغلاق</span></div><div class="card"><b>${dirsDone}/${dirTot}</b><span>توجيهات منفذة (${reportPercent(dirPct)})</span></div><div class="card"><b>${discN} / ${memosN}</b><span>المناقشات / المذكرات</span></div></div>
+<h3>نطاق التكليف الشخصي — إجراءات المتابعة</h3>
+<div class="cards"><div class="card"><b>${personal.internal}</b><span>إجراءات داخلية</span></div><div class="card"><b>${personal.external}</b><span>إجراءات خارجية قبل 8 نوفمبر 2026</span></div><div class="card"><b>${personal.total}</b><span>إجمالي إجراءات نطاق التكليف</span></div><div class="card"><b>${personal.externalAfter}</b><span>خارجية من تاريخ التسليم (لا تنسب للموظفة)</span></div></div>
+<table><thead><tr><th>مؤشرات نطاق التكليف (وارد)</th><th>داخلي</th><th>خارجي قبل التسليم</th><th>داخلي وخارجي (مشترك)</th><th>خارجي من تاريخ التسليم</th><th>غير محدد</th></tr></thead><tbody>
+${[['واردة بتاريخ الموضوع',personal.registered],['محالة للمتابعة',personal.directed],['مغلقة خلال الفترة',personal.closed]].filter(([,c])=>c).map(([label,c])=>`<tr><td>${label}</td><td class="c">${c.internal}</td><td class="c">${c.external}</td><td class="c">${c.mixed}</td><td class="c">${c.externalAfter}</td><td class="c">${c.unknown}</td></tr>`).join('')}
+</tbody></table>
+<p class="note">الموضوع المشترك يظهر مستقلاً؛ لا يُنسب إغلاقه الشخصي لمجرد إغلاق السجل. الأعمال الداخلية مستمرة في كامل الفترة.</p>
+<p class="note">تاريخ تسليم المتابعة الخارجية: 8 نوفمبر 2026م؛ تُستبعد من الحصر الشخصي الإجراءات الخارجية اعتباراً من ذلك التاريخ. إجراءات غير محددة المسار: ${personal.unknown} (مستبعدة من الحصر الشخصي). التصنيف بحسب مسار الإجراء ثم مسار الموضوع المحدد، وليس إثباتاً مستقلاً لهوية منفذ الإجراء. لا تمس هذه القاعدة السجل العام.</p>
+<p class="note">الفترة من ${fmtDate(m.from)} إلى ${fmtDate(m.to)}. تاريخ إعداد المعاينة: ${today}.${partial?' الفترة الحالية جزئية.':''} المحالة حسب تاريخ توجيه الرئيس، والوارد والصادر بحسب تاريخ الموضوع، والإغلاق والإجراءات حسب تاريخ وقوعها. لا تُحتسب المراسلات الصادرة ضمن مؤشر متابعة الوارد.</p>
 <h2>ثانياً: حركة الموضوعات خلال ${kind==='month'?'الشهر':(kind==='year'?'العام':'الفترة')}</h2>
 <div style="max-width:160mm;margin:0 auto">${svg}</div>
-<table><thead><tr><th>${kind==='month'?'الأسبوع':'الشهر'}</th><th>واردة</th><th>مُغلقة</th><th>إجراءات المتابعة</th></tr></thead><tbody>${mrows}</tbody></table>
-<p class="note">الموضوعات المُغلقة تشمل ما أُغلق خلال الشهر ولو كان وروده في فترة سابقة. توزيع الواردات: ${ext} خارجية و${intr} داخلية.</p>
+<table><thead><tr><th>${kind==='month'?'الأسبوع':'الشهر'}</th><th>واردة بتاريخ الموضوع</th><th>صادرة بتاريخ الموضوع</th><th>واردة محالة</th><th>واردة مُغلقة خلال الفترة</th><th>إجراءات الوارد</th><th>إجراءات الصادر</th></tr></thead><tbody>${mrows}</tbody></table>
+<p class="note">الإغلاق قد يشمل موضوعات محالة في فترة سابقة. توزيع المحالة: ${scopes.internal} داخلية، ${scopes.external} خارجية، ${scopes.both} داخلية وخارجية، ${scopes.unknown} غير محددة. واردة بلا تاريخ توجيه: ${missingStart}؛ محالة مغلقة بلا تاريخ إغلاق: ${missingClosure} (لا تُحتسب كإغلاق مؤرخ).</p>
 <h2>ثالثاً: أبرز الجهات الوارد منها</h2>
 <table><thead><tr><th style="width:8%">م</th><th>الجهة</th><th style="width:18%">عدد الموضوعات</th></tr></thead><tbody>${erows}</tbody></table>
-<h3>سرعة الإنجاز</h3><p>بلغ متوسط مدة إغلاق الموضوعات الواردة في ${esc(plabel)} نحو <b>${avg} يوم عمل</b>، وأُغلق <b>${within5}%</b> منها خلال خمسة أيام عمل.</p>
+<h3>سرعة الإنجاز والالتزام بالمؤشرات</h3><p>متوسط مدة الإغلاق (من تاريخ توجيه الرئيس إلى الإغلاق): <b>${avg==null?'غير قابل للقياس':avg+' يوم عمل'}</b>، من ${timed} موضوعاً مغلقاً بتواريخ صالحة. الالتزام بالمدد المعتمدة: <b>${reportPercent(compliance)}</b> (${onTime} من ${eligible} قابلة للقياس؛ ${closedYear-eligible} بلا بيانات قياس كافية). يُحتسب كل موضوع وفق مدته المعتمدة، وليس وفق مدة موحدة. الإغلاق خلال خمسة أيام عمل: ${reportPercent(within5)} من ذات التواريخ الصالحة، وليس نسبة الالتزام.</p>
 <h2>رابعاً: التقارير والمتابعة الدورية</h2>
-<ul><li>إعداد تقارير المتابعة الأسبوعية والشهرية والربع سنوية، بما يرصد الموضوعات المتأخرة ويدعم اتخاذ القرار.</li><li>متابعة تنفيذ توجيهات رئيس الهيئة: ${dirTot} توجيهاً بنسبة تنفيذ ${dirPct}%.</li><li>توثيق المناقشات (${discN} مناقشة${discDir?'، منها '+discDir+' نتجت عنها توجيهات':''}) والمذكرات الداخلية (${memosN} مذكرة).</li></ul>
+<ul><li>إعداد تقارير المتابعة الأسبوعية والشهرية والربع سنوية، بما يرصد الموضوعات المتأخرة ويدعم اتخاذ القرار.</li><li>متابعة تنفيذ توجيهات رئيس الهيئة: ${dirsDone} منفذة من ${dirTot} توجيهاً مؤرخاً خلال الفترة، بنسبة ${reportPercent(dirPct)}.</li><li>توثيق المناقشات (${discN} مناقشة${discDir?'، منها '+discDir+' نتجت عنها توجيهات':''}) والمذكرات الداخلية (${memosN} مذكرة).</li></ul>
 ${ach?'<h2>خامساً: الإنجازات والمبادرات التطويرية</h2>'+ach+'<h2>سادساً: القيمة المضافة والأثر</h2>':''}${ach?'<p>':'<p style="display:none">'}أسهمت الإنجازات في دعم التحول الرقمي، وتنظيم البيانات، وتوثيق إجراءات العمل، وتوفير أدوات عملية ترفع كفاءة التنسيق والمتابعة وإعداد التقارير وتسهّل الوصول إلى المعلومات.</p>
 ${notes}
 <div class="closing">هذا ملخص أعمالي عن ${esc(plabel)}، وأنا بانتظار توجيهاتكم بشأن أي من الموضوعات المذكورة.</div>
