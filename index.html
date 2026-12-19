@@ -616,7 +616,7 @@ body.viewer-only .print-btn { display: inline-block !important; }
   <div class="stats">
     <div class="sc"><div class="sl">واردة محالة هذا الأسبوع</div><div class="sn" id="w-new">0</div></div>
     <div class="sc g"><div class="sl">أُغلقت خلال الأسبوع</div><div class="sn" id="w-cl">0</div></div>
-    <div class="sc o"><div class="sl">من المحالة لم يثبت إغلاقها</div><div class="sn" id="w-op">0</div></div>
+    <div class="sc o"><div class="sl">من المحالة مفتوحة في نهاية الفترة</div><div class="sn" id="w-op">0</div></div>
     <div class="sc r"><div class="sl">مصعّدة</div><div class="sn" id="w-esc">0</div></div>
     <div class="sc p"><div class="sl">مناقشات الرئيس</div><div class="sn" id="w-disc">0</div></div>
     <div class="sc t"><div class="sl">أُغلق من محالة الأسبوع</div><div class="sn" id="w-tot">0</div></div>
@@ -650,7 +650,7 @@ body.viewer-only .print-btn { display: inline-block !important; }
     <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>تاريخ توجيه الرئيس</th></tr></thead><tbody id="w-esc-list"></tbody></table></div>
   </div>
   <div class="card">
-    <div class="ch o"><h2>⏳ المواضيع قيد الإجراء</h2></div>
+    <div class="ch o"><h2>⏳ المواضيع قيد الإجراء في نهاية الفترة</h2></div>
     <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>تاريخ توجيه الرئيس</th><th>متابعات</th></tr></thead><tbody id="w-op-list"></tbody></table></div>
   </div>
 
@@ -710,7 +710,7 @@ body.viewer-only .print-btn { display: inline-block !important; }
     <div class="sc"><div class="sl">داخلي وخارجي</div><div class="sn" id="m-both">0</div></div>
     <div class="sc"><div class="sl">غير محدد المسار</div><div class="sn" id="m-unknown">0</div></div>
     <div class="sc g"><div class="sl">أُغلق من المحالة</div><div class="sn" id="m-don">0</div></div>
-    <div class="sc o"><div class="sl">لم يثبت إغلاقها</div><div class="sn" id="m-op">0</div></div>
+    <div class="sc o"><div class="sl">مفتوحة في نهاية الفترة</div><div class="sn" id="m-op">0</div></div>
     <div class="sc p"><div class="sl">مناقشات الرئيس</div><div class="sn" id="m-disc">0</div></div>
   </div>
 
@@ -741,7 +741,7 @@ body.viewer-only .print-btn { display: inline-block !important; }
     <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>تاريخ الإغلاق</th></tr></thead><tbody id="m-don-list"></tbody></table></div>
   </div>
   <div class="card">
-    <div class="ch o"><h2>⏳ مواضيع قيد الإجراء</h2></div>
+    <div class="ch o"><h2>⏳ مواضيع قيد الإجراء في نهاية الفترة</h2></div>
     <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>تاريخ توجيه الرئيس</th><th>متابعات</th></tr></thead><tbody id="m-op-list"></tbody></table></div>
   </div>
 
@@ -801,8 +801,8 @@ body.viewer-only .print-btn { display: inline-block !important; }
   <div class="stats">
     <div class="sc"><div class="sl">الواردة المحالة للمتابعة</div><div class="sn" id="q-tot">0</div></div>
     <div class="sc g"><div class="sl">أُغلق من المحالة</div><div class="sn" id="q-don">0</div></div>
-    <div class="sc o"><div class="sl">لم يثبت إغلاقها</div><div class="sn" id="q-op">0</div></div>
-    <div class="sc r"><div class="sl">محالة سابقاً لم يثبت إغلاقها</div><div class="sn" id="q-car">0</div></div>
+    <div class="sc o"><div class="sl">مفتوحة في نهاية الفترة</div><div class="sn" id="q-op">0</div></div>
+    <div class="sc r"><div class="sl">محالة سابقاً ومفتوحة في نهاية الفترة</div><div class="sn" id="q-car">0</div></div>
     <div class="sc p"><div class="sl">نسبة إغلاق المحالة</div><div class="sn" id="q-pct">0%</div></div>
   </div>
 
@@ -811,11 +811,11 @@ body.viewer-only .print-btn { display: inline-block !important; }
     <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>تاريخ الإغلاق</th></tr></thead><tbody id="q-don-list"></tbody></table></div>
   </div>
   <div class="card">
-    <div class="ch r"><h2>⚠ المعاملات المحالة سابقاً ولم يثبت إغلاقها</h2></div>
+    <div class="ch r"><h2>⚠ المعاملات المحالة سابقاً ومفتوحة في نهاية الفترة</h2></div>
     <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>تاريخ توجيه الرئيس</th></tr></thead><tbody id="q-car-list"></tbody></table></div>
   </div>
   <div class="card">
-    <div class="ch o"><h2>⏳ المعاملات قيد الإجراء</h2></div>
+    <div class="ch o"><h2>⏳ المعاملات قيد الإجراء في نهاية الفترة</h2></div>
     <div class="tb"><table><thead><tr><th>#</th><th>الموضوع</th><th>الجهة</th><th>تاريخ توجيه الرئيس</th></tr></thead><tbody id="q-op-list"></tbody></table></div>
   </div>
 
@@ -1798,7 +1798,7 @@ async function decryptGitHubToken(blob,password){
 // ============================================================
 
 // ===== تحديث تلقائي: إن وُجدت نسخة أحدث من الصفحة على الخادم تُحمَّل مباشرة =====
-const APP_BUILD='2026-12-19-r17';
+const APP_BUILD='2026-12-19-r18';
 (async function checkNewBuild(){
   try{
     if(!/^https?:/.test(location.protocol)) return;
@@ -3757,7 +3757,7 @@ function getTopicDueDate(t){
 }
 function getKpiStatus(t) {
   // المواضيع المغلقة لا تُحسب
-  if(t.status === 'closed' || t.status === 'split') return {state: 'none', days: 0};
+  if(isTopicCurrentlyClosed(t) || t.status === 'split') return {state: 'none', days: 0};
   const allowedDays = getTopicAllowedDays(t);
   if(allowedDays === null || allowedDays === undefined) return {state: 'none', days: 0};
   // نقطة البداية: تاريخ توجيه الرئيس للمتابعة فقط
@@ -4341,7 +4341,7 @@ function refreshDashboard() {
   let autoEsc = 0;
   const _tod = localDateKey(new Date());
   D.topics.forEach(t => {
-    if(t.status === 'awaiting_div' && t.divFollowDate) {
+    if(!isTopicCurrentlyClosed(t) && t.status === 'awaiting_div' && t.divFollowDate) {
       try {
         if(businessDaysBetween(t.divFollowDate, _tod) >= 3) { t.status = 'ready_esc'; autoEsc++; }
       } catch(e) {}
@@ -4423,8 +4423,8 @@ function refreshDashboard() {
 function genAiSummary() {
   if(!CU?.admin) return;
   const today = localDateKey(new Date());
-  const open = D.topics.filter(t => t.status !== 'closed');
-  const closed = D.topics.filter(t => t.status === 'closed');
+  const open = D.topics.filter(t => !isTopicCurrentlyClosed(t));
+  const closed = D.topics.filter(t => isTopicCurrentlyClosed(t));
   const lateT = open.filter(t => { try{ return getKpiStatus(t).state==='late'; }catch(e){ return false; } });
   const readyEsc = open.filter(t => t.status==='ready_esc' || t.status==='split');
   
@@ -4484,8 +4484,8 @@ function genAiSummary() {
 // ============================================================
 function _agentDateOnly(){ return _toDateOnly(new Date()); }
 function _agentEsc(v){ return escHtml(v == null ? '' : v); }
-function _agentOpen(){ return (D.topics||[]).filter(t=>t.status!=='closed'); }
-function _agentClosed(){ return (D.topics||[]).filter(t=>t.status==='closed'); }
+function _agentOpen(){ return (D.topics||[]).filter(t=>!isTopicCurrentlyClosed(t)); }
+function _agentClosed(){ return (D.topics||[]).filter(t=>isTopicCurrentlyClosed(t)); }
 function _agentLate(t){ try{return getKpiStatus(t).state==='late';}catch(e){return false;} }
 function _agentDaysLate(t){ try{const x=getKpiStatus(t); return Math.max(0,Number(x.days)||0);}catch(e){return 0;} }
 function _agentAction(t){
@@ -4556,7 +4556,7 @@ function _dailyRecordFollowup(taskKey){
   const m = /^(fu-today-|late-|div-)(.+)$/.exec(taskKey||'');
   if(!m) return false;
   const t = D.topics.find(x => String(x.id) === m[2]);
-  if(!t || t.status === 'closed') return false;
+  if(!t || isTopicCurrentlyClosed(t)) return false;
   const date = localDateKey(new Date());
   const fe = t.followEntity || '';
   const fuScope = t.followScope==='internal' ? 'internal' : (t.followScope==='external' ? 'external' : (t.type==='int' ? 'internal' : (t.type==='ext' ? 'external' : '')));
@@ -4586,7 +4586,7 @@ function _dcEsc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(
 
 function buildDailyTasks(){
   const today = _toDateOnly(new Date());
-  const open = D.topics.filter(t => t.status !== 'closed');
+  const open = D.topics.filter(t => !isTopicCurrentlyClosed(t));
   const tasks = [];
 
   // 1) مواضيع يجب متابعتها اليوم (الاستحقاق = اليوم)
@@ -4850,6 +4850,9 @@ function exportDateSortKey(value) {
   const m=text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   return m ? m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0') : '\uffff'+text;
 }
+function isTopicCurrentlyClosed(t) {
+  return !!t && (t.status==='closed'||(D.archivedTopics||[]).some(a=>a && String(a.id)===String(t.id)&&a.status==='closed'));
+}
 function collectTopicsForExcel() {
   const byId=new Map();
   for(const source of [...(D.topics||[]),...(D.archivedTopics||[])]) {
@@ -4857,6 +4860,10 @@ function collectTopicsForExcel() {
     const key=String(source.id);
     if(!byId.has(key)) { byId.set(key,{...source,followups:[...(source.followups||[])]}); continue; }
     const current=byId.get(key);
+    if(source.status==='closed' && current.status!=='closed') {
+      current.status='closed';
+      if(source.closedAt)current.closedAt=source.closedAt;
+    }
     for(const [field,value] of Object.entries(source))
       if(field!=='followups' && (current[field]==null || current[field]==='')) current[field]=value;
     const counts=new Map();
@@ -4950,7 +4957,7 @@ function renderTopicsTable() {
             (t.followups||[]).map(f=>f.note).join(' ')]
       .some(v => String(v||'').toLowerCase().includes(q));
   };
-  const matching = D.topics.filter(t => t.status !== 'closed' && matchQ(t));
+  const matching = D.topics.filter(t => !isTopicCurrentlyClosed(t) && matchQ(t));
   const incomingCount=matching.filter(t => t.correspondenceDirection!=='out').length;
   const outgoingCount=matching.filter(t => t.correspondenceDirection==='out').length;
   const open = matching.filter(t => currentTopicsView==='outgoing' ? t.correspondenceDirection==='out' : t.correspondenceDirection!=='out');
@@ -5318,6 +5325,10 @@ function renderTopicTimeInfo() {
   const tid = parseFloat($('editTopicId').value);
   const t = findEditableTopic(tid);
   if(!t) { box.innerHTML = ''; return; }
+  if(val('editStatus')==='closed'||isTopicCurrentlyClosed(t)) {
+    box.innerHTML='<div style="padding:12px;background:#e8f6ed;color:#1e8449;border-radius:8px">انتهت المتابعة — '+(t.closedAt?'تاريخ الإغلاق: '+fmtDate(t.closedAt):'تاريخ الإغلاق غير مسجل أو سيُسجل عند الحفظ')+'. لا توجد مهلة متابعة أو تصعيد قائم.</div>';
+    return;
+  }
   const today = localDateKey(new Date());
   const followStart = val('editFollowStart') || t.followStart || '';
   const kpiSel = val('editKpi');
@@ -5634,7 +5645,7 @@ function renderArchiveTable() {
   if(!box) return;
   const q = ($('archiveSearch') ? $('archiveSearch').value : '').trim().toLowerCase();
   const archived = Array.isArray(D.archivedTopics) ? D.archivedTopics : [];
-  const closedCurrent = Array.isArray(D.topics) ? D.topics.filter(t => t.status === 'closed') : [];
+  const closedCurrent = Array.isArray(D.topics) ? D.topics.filter(t => isTopicCurrentlyClosed(t)) : [];
   const byId = new Map();
   archived.forEach(t => byId.set(String(t.id), t));
   closedCurrent.forEach(t => { if(!byId.has(String(t.id))) byId.set(String(t.id), t); });
@@ -6624,6 +6635,13 @@ function reportActionScope(t,f) {
   const sc=reportScope(t);
   return sc==='internal'||sc==='external'?sc:'unknown';
 }
+function reportClosureState(t,end,asOf) {
+  if(t.status!=='closed') return 'open';
+  const closed=reportDate(t.closedAt);
+  if(end===asOf) return 'closed';
+  if(!end||!closed) return 'undated';
+  return closed<=end?'closed':'open';
+}
 function getPeriodMetrics(from,to,source) {
   from=reportDate(from);
   const today=localDateKey(new Date());
@@ -6638,11 +6656,14 @@ function getPeriodMetrics(from,to,source) {
   const registeredOut=outgoing.filter(t=>within(t.date));
   const directed=incoming.filter(t=>within(t.followStart));
   const cumulative=incoming.filter(t=>onOrBefore(t.followStart));
-  const closedByEnd=t=>t.status==='closed'&&onOrBefore(t.closedAt);
+  const closureState=t=>reportClosureState(t,to,today);
+  const closedByEnd=t=>closureState(t)==='closed';
   const directedClosed=directed.filter(closedByEnd);
-  const directedRemaining=directed.filter(t=>!closedByEnd(t));
+  const directedRemaining=directed.filter(t=>closureState(t)==='open');
+  const directedUndated=directed.filter(t=>closureState(t)==='undated');
   const cumulativeClosed=cumulative.filter(closedByEnd);
-  const cumulativeRemaining=cumulative.filter(t=>!closedByEnd(t));
+  const cumulativeRemaining=cumulative.filter(t=>closureState(t)==='open');
+  const cumulativeUndated=cumulative.filter(t=>closureState(t)==='undated');
   const carried=cumulativeRemaining.filter(t=>reportDate(t.followStart)<from);
   const closedDuring=incoming.filter(t=>t.status==='closed'&&within(t.closedAt));
   const closedOut=outgoing.filter(t=>t.status==='closed'&&within(t.closedAt));
@@ -6697,8 +6718,8 @@ function getPeriodMetrics(from,to,source) {
   const dirsDone=dirs.filter(d=>d.status==='done').length;
   const discussions=(source?.discussions||D.discussions||[]).filter(d=>within(d.date)&&d.status!=='upcoming');
   const memos=(source?.memos||D.memos||[]).filter(m=>within(m.date));
-  return {from,to,all,incoming,outgoing,registered,registeredOut,directed,directedClosed,directedRemaining,
-    cumulative,cumulativeClosed,cumulativeRemaining,carried,closedDuring,closedOut,actionsIn,actionsOut,
+  return {from,to,asOf:today,all,incoming,outgoing,registered,registeredOut,directed,directedClosed,directedRemaining,directedUndated,
+    cumulative,cumulativeClosed,cumulativeRemaining,cumulativeUndated,carried,closedDuring,closedOut,actionsIn,actionsOut,
     scopes,personal,rate:pct(directedClosed.length,directed.length),cumulativeRate:pct(cumulativeClosed.length,cumulative.length),
     missingStart:registered.filter(t=>!reportDate(t.followStart)).length,
     missingClosure:directed.filter(t=>t.status==='closed'&&!reportDate(t.closedAt)).length,
@@ -6714,7 +6735,8 @@ function periodDefinition(p){
     ' | إجراءات الوارد: '+p.actionsIn.length+' | إجراءات الصادر: '+p.actionsOut.length+
     ' | الالتزام بالمدد: '+reportPercent(p.compliance)+' ('+p.eligible+' قابلة للقياس).'+
     (p.missingStart?' ورود بلا تاريخ توجيه: '+p.missingStart+'.':'')+
-    (p.missingClosure?' محالة مغلقة بلا تاريخ إغلاق: '+p.missingClosure+'.':'');
+    (p.missingClosure?' محالة مغلقة بلا تاريخ إغلاق: '+p.missingClosure+' (لا تُعد مفتوحة بسبب غياب التاريخ).':'')+
+    (p.directedUndated.length?' مغلقة حالياً لكن تاريخ حالتها في نهاية الفترة السابقة غير معلوم: '+p.directedUndated.length+'.':'');
 }
 
 function periodBounds(year,months) {
@@ -7352,7 +7374,7 @@ function collectProfessionalReport(from,to) {
   const within=v=>{const d=reportDate(v);return !!(d&&p.from&&p.to&&d>=p.from&&d<=p.to);};
   const active=p.incoming.filter(t=>within(t.followStart)||within(t.closedAt)||(t.followups||[]).some(f=>within(f.date)));
   return JSON.parse(JSON.stringify({all:p.cumulative,received:p.directed,completed:p.closedDuring,active,
-    from:p.from,to:p.to,registered:p.registered.length,registeredOut:p.registeredOut.length,
+    from:p.from,to:p.to,asOf:p.asOf,registered:p.registered.length,registeredOut:p.registeredOut.length,
     closedFrom:p.directedClosed.length,rate:p.rate,actions:p.actionsIn.length,actionsOut:p.actionsOut.length,
     average:p.average,eligible:p.eligible,onTime:p.onTime,compliance:p.compliance,personal:p.personal,
     missingStart:p.missingStart,missingClosure:p.missingClosure}));
@@ -7363,15 +7385,18 @@ function buildProfessionalReport(from,to,title,notes,snapshot) {
   const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const table=(headers,rows)=>'<table class="data-table"><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
   const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
-  const completed=r.all.filter(t=>t.status==='closed'&&t.closedAt&&String(t.closedAt).slice(0,10)<=to);
+  const state=t=>reportClosureState(t,to,r.asOf||localDateKey(new Date()));
+  const completed=r.all.filter(t=>state(t)==='closed');
+  const remaining=r.all.filter(t=>state(t)==='open');
+  const undated=r.all.filter(t=>state(t)==='undated');
   let body='<h1>'+esc(title)+'</h1><p>الفترة: '+esc(fmtDate(from))+' إلى '+esc(fmtDate(to))+'</p><h2>حجم المتابعة حتى نهاية الفترة</h2>';
-  body+=table(['إجمالي الواردة المحالة حتى نهاية الفترة','مغلقة حتى نهاية الفترة','لم يثبت إغلاقها','متأخر حاليًا','نسبة الإغلاق التراكمية'],[[r.all.length,completed.length,r.all.length-completed.length,r.all.filter(t=>t.status!=='closed'&&getKpiStatus(t).state==='late').length,pct(completed.length,r.all.length)]]);
-  body+='<h2>إنجاز الفترة</h2>'+table(['واردة بتاريخ الموضوع','صادرة بتاريخ الموضوع','واردة محالة للمتابعة','أُغلق من المحالة','نسبة إغلاق المحالة','واردة أُغلقت خلال الفترة','إجراءات الوارد','إجراءات الصادر'],[[r.registered??'—',r.registeredOut??'—',r.received.length,r.closedFrom??r.received.filter(t=>t.status==='closed'&&t.closedAt&&t.closedAt<=to).length,reportPercent(r.rate),r.completed.length,r.actions??r.all.reduce((n,t)=>n+(t.followups||[]).filter(f=>String(f.date||'').slice(0,10)>=from&&String(f.date||'').slice(0,10)<=to).length,0),r.actionsOut??'—']]);
+  body+=table(['إجمالي الواردة المحالة حتى نهاية الفترة','مغلقة حتى نهاية الفترة','مفتوحة في نهاية الفترة','مغلقة حالياً غير مؤرخة للفترة','متأخر حاليًا','نسبة الإغلاق التراكمية'],[[r.all.length,completed.length,remaining.length,undated.length,r.all.filter(t=>t.status!=='closed'&&getKpiStatus(t).state==='late').length,pct(completed.length,r.all.length)]]);
+  body+='<h2>إنجاز الفترة</h2>'+table(['واردة بتاريخ الموضوع','صادرة بتاريخ الموضوع','واردة محالة للمتابعة','أُغلق من المحالة','نسبة إغلاق المحالة','واردة أُغلقت خلال الفترة','إجراءات الوارد','إجراءات الصادر'],[[r.registered??'—',r.registeredOut??'—',r.received.length,r.closedFrom??r.received.filter(t=>state(t)==='closed').length,reportPercent(r.rate),r.completed.length,r.actions??r.all.reduce((n,t)=>n+(t.followups||[]).filter(f=>String(f.date||'').slice(0,10)>=from&&String(f.date||'').slice(0,10)<=to).length,0),r.actionsOut??'—']]);
   if(r.personal)body+='<h2>إجراءات نطاق التكليف الشخصي</h2>'+table(['داخلية','خارجية قبل 8 نوفمبر 2026','الإجمالي','خارجية من تاريخ التسليم (مستبعدة)','غير محددة المسار (مستبعدة)'],[[r.personal.internal,r.personal.external,r.personal.total,r.personal.externalAfter,r.personal.unknown]])+'<p>يراعي التصنيف مسار الإجراء أولاً، ثم مسار الموضوع إذا كان محدداً. هذا حصر بحسب نطاق التكليف وليس إثباتاً مستقلاً لهوية منفذ الإجراء.</p>';
-  body+='<p>المحال للمتابعة بحسب تاريخ توجيه الرئيس. نسبة إغلاق المحالة = ما ثبت إغلاقه حتى نهاية الفترة ÷ الواردة المحالة خلالها. الإغلاق خلال الفترة بحسب تاريخ الإغلاق؛ وقد يشمل موضوعات محالة قبلها. مؤشر الالتزام يبدأ من تاريخ توجيه الرئيس؛ لا يُحتسب عند غياب التاريخ أو المدة المستهدفة.</p>';
+  body+='<p>المحال للمتابعة بحسب تاريخ توجيه الرئيس. حالة مغلق تعني انتهاء المتابعة. في الفترة الحالية تُحتسب الحالة ولو غاب التاريخ؛ وفي فترة سابقة يُفصل المغلق غير المؤرخ عن المفتوح. نسبة إغلاق المحالة = المغلق حتى نهاية الفترة ÷ الواردة المحالة خلالها. الإغلاق المؤرخ خلال الفترة بحسب تاريخ الإغلاق؛ وقد يشمل موضوعات محالة قبلها. مؤشر الالتزام يبدأ من تاريخ توجيه الرئيس؛ لا يُحتسب عند غياب التاريخ أو المدة المستهدفة.</p>';
   [['الواردة',false]].forEach(([name,out])=>{
     const group=r.all.filter(t=>(t.correspondenceDirection==='out')===out);
-    const closedByEnd=t=>t.status==='closed'&&t.closedAt&&String(t.closedAt).slice(0,10)<=to;
+    const closedByEnd=t=>state(t)==='closed';
     const received=r.received.filter(t=>(t.correspondenceDirection==='out')===out);
     const done=r.completed.filter(t=>(t.correspondenceDirection==='out')===out);
     const rows=buildTopicsExportRows(done),eligible=rows.filter(x=>['أُنجز ضمن المدة','أُنجز بعد المدة'].includes(x['نتيجة مؤشر KPI']));
@@ -7490,7 +7515,7 @@ ${[['واردة بتاريخ الموضوع',personal.registered],['محالة �
 <h2>ثانياً: حركة الموضوعات خلال ${kind==='month'?'الشهر':(kind==='year'?'العام':'الفترة')}</h2>
 <div style="max-width:160mm;margin:0 auto">${svg}</div>
 <table><thead><tr><th>${kind==='month'?'الأسبوع':'الشهر'}</th><th>واردة بتاريخ الموضوع</th><th>صادرة بتاريخ الموضوع</th><th>واردة محالة</th><th>واردة مُغلقة خلال الفترة</th><th>إجراءات الوارد</th><th>إجراءات الصادر</th></tr></thead><tbody>${mrows}</tbody></table>
-<p class="note">الإغلاق قد يشمل موضوعات محالة في فترة سابقة. توزيع المحالة: ${scopes.internal} داخلية، ${scopes.external} خارجية، ${scopes.both} داخلية وخارجية، ${scopes.unknown} غير محددة. واردة بلا تاريخ توجيه: ${missingStart}؛ محالة مغلقة بلا تاريخ إغلاق: ${missingClosure} (لا تُحتسب كإغلاق مؤرخ).</p>
+<p class="note">الإغلاق قد يشمل موضوعات محالة في فترة سابقة. توزيع المحالة: ${scopes.internal} داخلية، ${scopes.external} خارجية، ${scopes.both} داخلية وخارجية، ${scopes.unknown} غير محددة. واردة بلا تاريخ توجيه: ${missingStart}؛ محالة مغلقة بلا تاريخ إغلاق: ${missingClosure} (ليست مفتوحة بسبب غياب التاريخ، ولا تُحتسب ضمن حركة الإغلاق المؤرخة).</p>
 <h2>ثالثاً: أبرز الجهات الوارد منها</h2>
 <table><thead><tr><th style="width:8%">م</th><th>الجهة</th><th style="width:18%">عدد الموضوعات</th></tr></thead><tbody>${erows}</tbody></table>
 <h3>سرعة الإنجاز والالتزام بالمؤشرات</h3><p>متوسط مدة الإغلاق (من تاريخ توجيه الرئيس إلى الإغلاق): <b>${avg==null?'غير قابل للقياس':avg+' يوم عمل'}</b>، من ${timed} موضوعاً مغلقاً بتواريخ صالحة. الالتزام بالمدد المعتمدة: <b>${reportPercent(compliance)}</b> (${onTime} من ${eligible} قابلة للقياس؛ ${closedYear-eligible} بلا بيانات قياس كافية). يُحتسب كل موضوع وفق مدته المعتمدة، وليس وفق مدة موحدة. الإغلاق خلال خمسة أيام عمل: ${reportPercent(within5)} من ذات التواريخ الصالحة، وليس نسبة الالتزام.</p>
@@ -8601,7 +8626,7 @@ function wipeAllTopics() {
   const typed = val('wipeConfirm').trim();
   if(typed !== 'مسح') { alert('⚠️ للتأكيد اكتبي كلمة «مسح» في الحقل أولاً'); return; }
   const keepOpen = !!($('wipeKeepOpen') && $('wipeKeepOpen').checked);
-  const openList = D.topics.filter(t => t.status !== 'closed');
+  const openList = D.topics.filter(t => !isTopicCurrentlyClosed(t));
   const delCount = keepOpen ? (D.topics.length - openList.length) : D.topics.length;
   if(!delCount) { alert('لا توجد مواضيع للمسح'); return; }
   const keepMsg = keepOpen ? ('\n\n✅ سيبقى ' + openList.length + ' موضوعاً مفتوحاً — تظهر تلقائياً كمُرحَّلات في الفترة الجديدة.') : '';
@@ -8998,9 +9023,9 @@ document.addEventListener('DOMContentLoaded', () => {
 (function(){
   if(typeof D==='undefined'){console.warn('بيانات النظام غير جاهزة بعد'); return;}
   function fc(t){return (t.manualCount!=null?t.manualCount:((t.followups&&t.followups.length)||0));}
-  function isSilent(t){return t.status==='split';}
+  function isSilent(t){return !isTopicCurrentlyClosed(t)&&t.status==='split';}
   function kstate(t){try{return getKpiStatus(t).state;}catch(e){return 'none';}}
-  function isLate(t){return t.status!=='closed' && (isSilent(t)||kstate(t)==='late');}
+  function isLate(t){return !isTopicCurrentlyClosed(t) && (isSilent(t)||kstate(t)==='late');}
   function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function topCount(list,keyFn){var m={};list.forEach(function(t){var k=keyFn(t)||'غير محدد';m[k]=(m[k]||0)+1;});return Object.keys(m).map(function(k){return [k,m[k]];}).sort(function(a,b){return b[1]-a[1];});}
   function bar(name,val,max,color){var w=max>0?Math.round(val/max*100):0;return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:11px;font-size:13px"><div style="width:160px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+esc(name)+'">'+esc(name)+'</div><div style="flex:1;height:10px;background:#eef2f6;border-radius:9px;overflow:hidden"><div style="height:100%;width:'+w+'%;background:'+color+';border-radius:9px"></div></div><div style="width:34px;text-align:left;color:var(--text2);font-weight:700">'+val+'</div></div>';}
@@ -9008,13 +9033,13 @@ document.addEventListener('DOMContentLoaded', () => {
   function kpi(label,num,color,sub){return '<div style="flex:1;min-width:150px;background:var(--white);border:1px solid var(--border);border-right:4px solid '+color+';border-radius:12px;padding:16px"><div style="font-size:12.5px;color:var(--text2)">'+label+'</div><div style="font-size:30px;font-weight:800;color:'+color+';margin-top:4px;line-height:1">'+num+'</div>'+(sub?'<div style="font-size:11px;color:#90a0b3;margin-top:5px">'+sub+'</div>':'')+'</div>';}
 
   window.renderCmd=function(){
-    var open=D.topics.filter(function(t){return t.status!=='closed';});
+    var open=D.topics.filter(function(t){return !isTopicCurrentlyClosed(t);});
     var ok=0,warn=0,late=0,silent=0;
     open.forEach(function(t){ if(isSilent(t)){silent++;return;} var s=kstate(t); if(s==='ok')ok++;else if(s==='warn')warn++;else if(s==='late')late++; });
     var delayed=open.filter(isLate);
     var ent=topCount(delayed,function(t){return t.from;}).slice(0,5); var maxE=ent.length?ent[0][1]:1;
     var cat=topCount(delayed,function(t){return (KPI_LABELS[t.kpi]||'غير مصنّف');}).slice(0,5); var maxC=cat.length?cat[0][1]:1;
-    var closed=D.topics.filter(function(t){return t.status==='closed';}).length;
+    var closed=D.topics.filter(function(t){return isTopicCurrentlyClosed(t);}).length;
     var sumF=open.reduce(function(a,t){return a+fc(t);},0); var avg=open.length?(sumF/open.length).toFixed(1):0;
     var silentPct=open.length?Math.round(silent/open.length*100):0;
     // متوسط مدة الإنجاز (أيام عمل من الورود حتى الإغلاق)
@@ -9029,7 +9054,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   window.renderInsights=function(){
-    var open=D.topics.filter(function(t){return t.status!=='closed';});
+    var open=D.topics.filter(function(t){return !isTopicCurrentlyClosed(t);});
     var silent=open.filter(isSilent); var rep=open.filter(function(t){return fc(t)>3;});
     var topFrom=topCount(open.filter(isLate),function(t){return t.from;})[0];
     function row(badge,bcolor,title,sub){return '<div style="display:flex;gap:12px;align-items:flex-start;padding:12px 13px;border-radius:11px;background:var(--light);border:1px solid var(--border);margin-bottom:10px"><span style="font-size:11px;padding:3px 9px;border-radius:7px;font-weight:700;flex-shrink:0;background:'+bcolor+';color:#fff">'+badge+'</span><div style="font-size:13px;line-height:1.6"><b>'+esc(title)+'</b><br><small style="color:#90a0b3">'+sub+'</small></div></div>';}
@@ -9050,12 +9075,12 @@ document.addEventListener('DOMContentLoaded', () => {
       return FOLLOW[k]||k;
     }
     var map={};
-    D.topics.forEach(function(t){ var k=perfKey(t); if(!k)return; var e=map[k]||(map[k]={total:0,open:0,late:0,silent:0,follow:0}); e.total++; if(t.status!=='closed')e.open++; if(isSilent(t))e.silent++; if(t.status!=='closed'&&kstate(t)==='late')e.late++; e.follow+=fc(t); });
+    D.topics.forEach(function(t){ var k=perfKey(t); if(!k)return; var e=map[k]||(map[k]={total:0,open:0,late:0,silent:0,follow:0}); e.total++; if(!isTopicCurrentlyClosed(t))e.open++; if(isSilent(t))e.silent++; if(!isTopicCurrentlyClosed(t)&&kstate(t)==='late')e.late++; e.follow+=fc(t); });
     var rows=Object.keys(map).map(function(k){var e=map[k];var avg=e.follow/Math.max(1,e.total);var score=100-e.late*16-e.silent*12-Math.max(0,avg-1)*6;return {n:k,e:e,avg:avg,score:Math.max(5,Math.round(score))};}).sort(function(a,b){return a.score-b.score;});
     function sc(v){return v>=80?'var(--green)':v>=55?'var(--amber)':'var(--red)';}
     var head=['الجهة المُتابَعة','المؤشر','إجمالي','مفتوحة','متأخرة','صمت','متوسط المتابعات'].map(function(x){return '<th style="padding:11px 12px;text-align:right;border-bottom:2px solid var(--border);font-size:12px;white-space:nowrap">'+x+'</th>';}).join('');
     var body=rows.length?rows.map(function(r){return '<tr style="border-bottom:1px solid var(--border)"><td style="padding:11px 12px"><b>'+esc(r.n)+'</b></td><td style="padding:11px 12px;font-weight:800;color:'+sc(r.score)+'">'+r.score+'<span style="font-size:10px;color:#aab">/100</span></td><td style="padding:11px 12px;color:var(--text2)">'+r.e.total+'</td><td style="padding:11px 12px;color:var(--text2)">'+r.e.open+'</td><td style="padding:11px 12px;font-weight:'+(r.e.late?'700':'400')+';color:'+(r.e.late?'var(--red)':'var(--text2)')+'">'+r.e.late+'</td><td style="padding:11px 12px;font-weight:'+(r.e.silent?'700':'400')+';color:'+(r.e.silent?'var(--gray)':'var(--text2)')+'">'+r.e.silent+'</td><td style="padding:11px 12px;color:var(--text2)">'+r.avg.toFixed(1)+'</td></tr>';}).join(''):'<tr><td colspan="7" style="padding:18px;text-align:center;color:#90a0b3">لم تُحدَّد «الجهة المُتابَعة» لأي موضوع بعد — عبّئي الحقل من نافذة تعديل الموضوع لتظهر النتائج هنا</td></tr>';
-    var untagged=D.topics.filter(function(t){return t.status!=='closed'&&!t.followEntity;}).length;
+    var untagged=D.topics.filter(function(t){return !isTopicCurrentlyClosed(t)&&!t.followEntity;}).length;
     var note=untagged?'<div style="font-size:11.5px;color:var(--amber);margin-top:10px">⚠️ يوجد '+untagged+' موضوع مفتوح بدون تحديد «الجهة المُتابَعة» — لن يظهر في هذا المؤشر حتى تُعبّأ.</div>':'';
     document.getElementById('perfMount').innerHTML=card('<h3 style="font-size:15px;margin:0 0 4px">🏛️ مؤشر أداء الجهات المُتابَعة</h3><div style="font-size:11.5px;color:#90a0b3;margin-bottom:14px">مفصّل بالأسماء: كل تقسيم ودائرة وجهة باسمها المحدد — مرتّب من الأكثر حاجة للتدخّل. لتسمية الجهة عدّلي الموضوع وعبّئي حقل الاسم.</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:var(--light);color:var(--text2)">'+head+'</tr></thead><tbody>'+body+'</tbody></table></div><div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--text2)"><span>🟢 80+ ممتاز</span><span>🟡 55–79 متوسط</span><span>🔴 أقل من 55 يحتاج تدخّل</span></div>'+note);
   };
@@ -9078,7 +9103,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // بشرط أن يكون التقسيم المُتابَع من ضمن المديريات العامة والإدارات التابعة فعلياً لمكتب النائب
       if(t.divFollowDate) return _divOk(t.taqseemName);
       // ٢) المفتوح المتجاوز حالياً لدى مكتب النائب (لم تبدأ متابعة التقسيم بعد)
-      if(t.status==='closed') return false;
+      if(isTopicCurrentlyClosed(t)) return false;
       var isNaib=(t.followEntity==='naib_office')||(t.followEntity==='naib_and_rais')||(t.kpi==='naib3');
       if(!isNaib) return false;
       var start=t.followStart||'';
