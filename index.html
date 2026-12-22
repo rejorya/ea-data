@@ -1864,11 +1864,10 @@ async function readPublicCloudSequential(cfg){
     raw:{url:'https://raw.githubusercontent.com/'+repo+'/main/'+file+'?t='+stamp,headers:{},headerMs:12000},
     api:{url:'https://api.github.com/repos/'+repo+'/contents/'+file+'?ref=main&t='+stamp,headers:{Accept:'application/vnd.github.raw+json'},headerMs:20000}
   };
-  if(isOfficialPlatform()&&String(cfg.user).toLowerCase()==='rejorya'&&String(cfg.repo).toLowerCase()==='ea-data'){
-    routes.pages={url:location.origin+'/ea-data/'+file,headers:{},headerMs:60000};
-  }
-  // لا نحمّل ثلاث نسخ كبيرة في وقت واحد، ولا ننهي الاتصال أثناء تقدم التنزيل.
-  const order=routes.pages?['raw','api','pages']:['raw','api'];
+  // لا نستخدم GitHub Pages كمصدر بيانات؛ قد تبقى نسخته المنشورة قديمة بعد تحديث data.json.
+  // عند تعذر المصدرين المباشرين نفشل بأمان بدلاً من تحميل بيانات قديمة.
+  // لا نحمّل أكثر من مصدرين بالتتابع ولا ننهي الاتصال أثناء تقدم التنزيل.
+  const order=['raw','api'];
   const errors=[];
   for(const route of order){
     const info=routes[route],controller=new AbortController();
