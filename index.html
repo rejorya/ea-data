@@ -3354,9 +3354,18 @@ async function downloadFromGitHub() {
       return;
     }
     
-    if(!imported.topics && !imported.directives) {
-      showGitHubInfo('❌ ملف غير صالح', 'error');
-      return;
+    if(!Array.isArray(imported.topics) || !Array.isArray(imported.directives)) {
+      showGitHubInfo('❌ ملف غير صالح: قوائم المواضيع والتوجيهات غير موجودة أو بصيغة غير صحيحة؛ لم يتم استبدال البيانات المحلية.', 'error');
+      updateGitHubStatus('❌ ملف غير صالح', 'error');
+      return false;
+    }
+    // حماية إضافية: لا نسمح لملف سحابي فارغ تماماً بمسح بيانات محلية موجودة.
+    if(imported.topics.length===0 && imported.directives.length===0 &&
+       ((D.topics||[]).length>0 || (D.archivedTopics||[]).length>0 || (D.directives||[]).length>0)) {
+      autoBackupSnapshot('رفض ملف سحابي فارغ');
+      showGitHubInfo('⛔ أُوقف التحميل: ملف السحابة لا يحتوي على مواضيع أو توجيهات بينما توجد بيانات محلية. حُفظت نسخة محلية ولم تُستبدل البيانات.', 'error');
+      updateGitHubStatus('⛔ حماية البيانات', 'error');
+      return false;
     }
 
     // 🔐 استرجاع Token المشفّر من السحابة بعد تسجيل دخول المدير؛ لا حاجة لإعادة إدخاله على الجهاز الجديد.
@@ -8927,6 +8936,7 @@ function restoreLastGood() {
     'سيتم استبدال البيانات الحالية.'
   )) return;
   D.topics = snap.topics || [];
+  D.archivedTopics = snap.archivedTopics || [];
   D.directives = snap.directives || [];
   D.weekly = snap.weekly || [];
   D.monthly = snap.monthly || [];
