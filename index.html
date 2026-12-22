@@ -1868,7 +1868,7 @@ async function readPublicCloudSequential(cfg){
     routes.pages={url:location.origin+'/ea-data/'+file,headers:{},headerMs:60000};
   }
   // لا نحمّل ثلاث نسخ كبيرة في وقت واحد، ولا ننهي الاتصال أثناء تقدم التنزيل.
-  const order=routes.pages?['raw','pages','api']:['raw','api'];
+  const order=routes.pages?['raw','api','pages']:['raw','api'];
   const errors=[];
   for(const route of order){
     const info=routes[route],controller=new AbortController();
