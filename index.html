@@ -5531,12 +5531,19 @@ function renderArchiveTable() {
       (t.followups||[]).map(f => [f.note,f.result,f.by].join(' ')).join(' ')].some(v => String(v||'').toLowerCase().includes(q));
   });
   const archiveSort = val('archiveSortOrder') || 'newest';
+  // ترتيب الأرشيف بحسب تاريخ الأرشفة الفعلي، ثم الإغلاق، ثم تاريخ الموضوع عند غياب التاريخين.
+  const archiveDateKey = t => {
+    const raw = t.archivedAt || t.closedAt || t.date || '';
+    const normalized = typeof parseExcelDate==='function' ? parseExcelDate(raw) : String(raw);
+    return /^\d{4}-\d{2}-\d{2}/.test(String(normalized||'')) ? String(normalized).slice(0,10) : '';
+  };
   rows.sort((a,b) => {
-    const ad = String((typeof parseExcelDate==='function' ? parseExcelDate(a.date) : a.date)||'');
-    const bd = String((typeof parseExcelDate==='function' ? parseExcelDate(b.date) : b.date)||'');
-    const av = /^\d{4}-\d{2}-\d{2}$/.test(ad), bv = /^\d{4}-\d{2}-\d{2}$/.test(bd);
-    if(av!==bv) return av ? -1 : 1;
-    return archiveSort==='oldest' ? ad.localeCompare(bd) : bd.localeCompare(ad);
+    const ad = archiveDateKey(a), bd = archiveDateKey(b);
+    if(!ad && !bd) return 0;
+    if(!ad) return 1;
+    if(!bd) return -1;
+    const cmp = ad.localeCompare(bd);
+    return archiveSort==='oldest' ? cmp : -cmp;
   });
   setText('archiveCount', rows.length);
   if($('archiveHint')) $('archiveHint').textContent = q ? `نتائج البحث: ${rows.length} من أصل ${all.length} موضوع مؤرشف` : '';
